@@ -1277,8 +1277,11 @@
       ctx.save();
       ctx.globalCompositeOperation = "source-over";
 
-      const sheenX = t >= 10.6 && t <= 12.8
-        ? lerp(-0.65, 0.65, smoothstep(10.6, 12.7, t))
+      // Ism to‘liq yig‘ilgach (11.15s), bitta tor va yumshoq light sweep chapdan o‘ngga o‘tadi.
+      // Asosiy yuzaning odatiy yorqinligi o‘zgarmaydi — faqat sweep chizig‘i qisqa muddat kuchayadi.
+      const sweepActive = t >= 11.18 && t <= 12.18;
+      const sheenX = sweepActive
+        ? lerp(-0.72, 0.72, smoothstep(11.18, 12.18, t))
         : -99;
 
       for (let li = 0; li < layers.length; li++) {
@@ -1316,9 +1319,10 @@
             dx - drawW * 0.5, dy - drawH * 0.5, drawW, drawH
           );
 
-          if (isFront && Math.abs(normX * 0.5 - sheenX) < 0.14) {
-            const dist = Math.abs(normX * 0.5 - sheenX) / 0.14;
-            const glint = (1 - dist * dist) * effectiveAlpha * 0.55;
+          if (isFront && Math.abs(normX * 0.5 - sheenX) < 0.105) {
+            const dist = Math.abs(normX * 0.5 - sheenX) / 0.105;
+            // Yorqin markaz + yumshoq chetlar: aniq chiziq, ammo yozuvni oqartirib yubormaydi.
+            const glint = (1 - dist * dist) * effectiveAlpha * 0.72;
             if (glint > 0.02) {
               ctx.globalCompositeOperation = "lighter";
               ctx.globalAlpha = glint;
