@@ -1740,9 +1740,7 @@
       }, 110);
     });
 
-    Promise.all(FONT_FAMILIES.map((family) => document.fonts.load('italic 700 180px "' + family + '"')))
-      .then(() => { rebuildSprites(); render(currentTime); })
-      .catch(() => setStatus("Ayrim shriftlar internet mavjud bo‘lmagani uchun tizim shriftiga almashtirildi."));
+
 
     paletteSelect.addEventListener("change", () => {
       activePaletteKey = paletteSelect.value;
@@ -1918,13 +1916,20 @@
     exportBtn.textContent = "⬇ MP4 yuklab olish (1080×1920 • 14s)";
     // ======== BOOTSTRAP ========
     bakeBackground();
-    rebuildSprites();
     buildCurvedNameAssets();
     initParticles();
-    render(0);
-    updateHUD(0);
-    lastNow = performance.now();
-    requestAnimationFrame(tick);
+
+    // Shriftlar yuklanib bo‘lmaguncha animatsiyani boshlamaymiz.
+    // Aks holda 3–4 soniyada 55 ta matn/blur sprite qayta qurilib, playback qotib qoladi.
+    Promise.allSettled(
+      FONT_FAMILIES.map((family) => document.fonts.load('italic 700 180px "' + family + '"'))
+    ).then(() => {
+      rebuildSprites();
+      render(0);
+      updateHUD(0);
+      lastNow = performance.now();
+      requestAnimationFrame(tick);
+    });
   })();
   </script>
 </body>
