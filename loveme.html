@@ -1884,7 +1884,7 @@
       const flareG = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, flareR);
       const [cr, cg, cb] = stop.core;
       const [tr, tg, tb] = stop.tint;
-      const coreAlpha = clamp((hs.activeIdx === 2 ? 0.32 : 0.20) * state.bloom * macroFxScale * hs.mix * (1 + beat * 0.18), 0, 0.58);
+      const coreAlpha = clamp((hs.activeIdx === 2 ? 0.12 : 0.10) * state.bloom * macroFxScale * hs.mix * (1 + beat * 0.12), 0, 0.24);
       flareG.addColorStop(0.0, `rgba(${cr},${cg},${cb},${coreAlpha})`);
       flareG.addColorStop(0.32, `rgba(${tr},${tg},${tb},${coreAlpha * 0.55})`);
       flareG.addColorStop(0.70, `rgba(${tr},${tg},${tb},${coreAlpha * 0.12})`);
@@ -2823,7 +2823,10 @@
     updateHotspotOverlayPos();
     if (!state.playing) drawPreviewNow();
   });
-  hotspotOverlay.addEventListener('pointerup', () => { dragPinIdx = -1; });
+  hotspotOverlay.addEventListener('pointerup', () => {
+    if (dragPinIdx >= 0) scheduleRebake(120);
+    dragPinIdx = -1;
+  });
 
   // =========================================================================
   // 10. PREVIEW LOOP & UI BINDINGS
