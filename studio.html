@@ -1222,18 +1222,37 @@
         zoom = lerp(0.90, 1.06, u);
         yaw = lerp(0.36, 0.14, u);
         pitch = lerp(0.08, 0.03, u);
+      } else if (t < 7.6) {
+        const u = easeInOutCubic((t - 6.65) / 0.95);
+        zoom = lerp(0.90, 1.06, u);
+        yaw = lerp(0.36, 0.14, u);
+        pitch = lerp(0.08, 0.03, u);
+      } else if (t < 8.55) {
+        const u = easeInOutCubic((t - 7.6) / 0.95);
+        zoom = lerp(1.06, 4.05, u);
+        focusX = lerp(0, -42, u);
+        focusY = lerp(-8, -24, u);
+        focusZ = lerp(145, 175, u);
+        yaw = lerp(0.14, -0.12, u);
+        pitch = lerp(0.03, -0.035, u);
       } else if (t < 9.2) {
-        const u = easeInOutCubic((t - 7.6) / 1.6);
-        zoom = lerp(1.06, 1.08, u);
-        yaw = lerp(0.14, 0.0, u);
-        pitch = lerp(0.03, 0.0, u);
+        const u = easeInOutCubic((t - 8.55) / 0.65);
+        zoom = lerp(4.05, 3.85, u);
+        focusX = -42;
+        focusY = -24;
+        focusZ = 175;
+        yaw = lerp(-0.12, 0.10, u);
+        pitch = lerp(-0.035, 0.025, u);
+      } else if (t < 10.2) {
+        const u = easeInOutCubic((t - 9.2) / 1.0);
+        zoom = lerp(3.85, 0.99, u);
+        focusX = lerp(-42, 0, u);
+        focusY = lerp(-24, -8, u);
+        focusZ = lerp(175, 145, u);
+        yaw = lerp(0.10, 0.0, u);
+        pitch = lerp(0.025, 0.0, u);
       } else if (t < 11.2) {
-        const u = easeInOutCubic((t - 9.2) / 2.0);
-        zoom = lerp(1.08, 0.99, u);
-        yaw = Math.sin(u * Math.PI) * -0.10;
-        pitch = Math.sin(u * Math.PI) * -0.04;
-      } else if (t < 12.6) {
-        const u = easeInOutCubic((t - 11.2) / 1.4);
+        const u = easeInOutCubic((t - 10.2) / 1.0);
         zoom = lerp(0.99, 1.07, u);
         yaw = Math.sin(u * Math.PI * 1.15) * 0.12;
         pitch = Math.sin(u * Math.PI) * 0.03;
