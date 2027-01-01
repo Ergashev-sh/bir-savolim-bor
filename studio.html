@@ -1879,18 +1879,35 @@
     buildCurvedNameAssets();
     initParticles();
 
-    // Shriftlar yuklanib bo‘lmaguncha animatsiyani boshlamaymiz.
-    // Aks holda 3–4 soniyada 55 ta matn/blur sprite qayta qurilib, playback qotib qoladi.
-    Promise.allSettled([
-      ...FONT_FAMILIES.map((family) => document.fonts.load('italic 700 180px "' + family + '"')),
-      refreshBeatAnalysis()
-    ]).then(() => {
+    // BOOT: sahna shrift yoki musiqa tarmoqdan kelishini kutib qora ekranda qolmasin.
+    // Avval tizim shriftlari bilan sprite tayyorlab, animatsiyani darhol ishga tushiramiz.
+    try {
       rebuildSprites();
-      render(0);
+      render(0.02);
       updateHUD(0);
       lastNow = performance.now();
       requestAnimationFrame(tick);
+    } catch (bootError) {
+      console.error("Animatsiya boshlanishida xato:", bootError);
+      setStatus("Animatsiyani boshlashda xato: " + escapeHtml(bootError.message || String(bootError)));
+    }
+
+    // Web-fontlar va beat tahlili fon rejimida ishlaydi; ular render loopni bloklamaydi.
+    Promise.allSettled(
+      FONT_FAMILIES.map((family) =>
+        document.fonts.load('italic 700 180px "' + family + '"')
+      )
+    ).then(() => {
+      try {
+        rebuildSprites();
+        render(currentTime);
+      } catch (fontError) {
+        console.warn("Maxsus shriftlarni yangilashda xato:", fontError);
+      }
     });
+
+    // Musiqa/beat tahlili ixtiyoriy: fayl topilmasa ham vizual animatsiya ishlayveradi.
+    refreshBeatAnalysis();
   })();
   </script>
 </body>
