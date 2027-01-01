@@ -1400,7 +1400,7 @@
       }
 
       // Close-up paytida bokeh obyektlari kichrayadi va deyarli yoqoladi.
-      const closeupScene = t >= 2.8 && t <= 9.55;
+      const closeupScene = cam.zoom > 1.8;
       const bokehScale = closeupScene ? 0.18 : 1;
       const bokehOpacity = closeupScene ? 0.12 : 1;
       // Floating bokeh parallax
@@ -1550,7 +1550,7 @@
       }
 
       // Kamera yo‘nalishiga mos ravishda birinchi yoki ikkinchi ism fokuslanadi.
-      const focusedCloseup = cam.zoom > 2.2 && t >= 2.8 && t <= 9.55;
+      const focusedCloseup = cam.zoom > 2.2;
       const dFirst = Math.hypot(cam.focusX - FIRST_NAME_FOCUS.x, cam.focusY - FIRST_NAME_FOCUS.y, cam.focusZ - FIRST_NAME_FOCUS.z);
       const dSecond = Math.hypot(cam.focusX - SECOND_NAME_FOCUS.x, cam.focusY - SECOND_NAME_FOCUS.y, cam.focusZ - SECOND_NAME_FOCUS.z);
       const focusStampIndex = focusedCloseup
@@ -1606,8 +1606,8 @@
     let currentRenderZoom = 1;
     function drawParticle(p, morphT, dispT, stampVisibility = 1, t = 0) {
       if (p.pAlpha <= 0.015) return;
-      const closeupScene = t >= 2.8 && t <= 9.55;
       const camZoomForStamp = currentRenderZoom;
+      const closeupScene = camZoomForStamp > 1.8;
       const foregroundFxScale = closeupScene && !p.isTextStamp ? 0.30 : 1;
       const s = p.size * p.pScale * foregroundFxScale;
       if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
