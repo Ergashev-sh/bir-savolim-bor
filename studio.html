@@ -1521,15 +1521,13 @@
         const twinkle = 0.72 + 0.28 * Math.sin(t * p.twinkleFreq + p.twinklePhase);
         const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
         p.pAlpha = alpha * twinkle * depthCue;
-        const closeupActive = t >= 2.8 && t <= 9.55;
-        if (closeupActive && cam.zoom > 2.2) {
-          const focusDistance = Math.hypot(p.px - CX, p.py - CY);
-          p.focusBlur = clamp((focusDistance - 34) / 25, 0, 9);
-          const backgroundFade = smoothstep(72, 285, focusDistance);
-          p.pAlpha *= lerp(1, 0.24, backgroundFade);
-        } else {
-          p.focusBlur = 0;
-        }
+        // Blur kamera zoomiga bog‘langan: uzoqlashishda ham silliq kamayadi.
+        const blurFade = smoothstep(1.2, 3.6, cam.zoom);
+        const focusDistance = Math.hypot(p.px - CX, p.py - CY);
+        const targetBlur = clamp((focusDistance - 34) / 25, 0, 9);
+        p.focusBlur = targetBlur * blurFade;
+        const backgroundFade = smoothstep(72, 285, focusDistance) * blurFade;
+        p.pAlpha *= lerp(1, 0.24, backgroundFade);
       }
 
       orderIdx.sort(sortByDepthDesc);
