@@ -870,13 +870,14 @@
       tctx.textAlign = "center";
       tctx.textBaseline = "middle";
       const [r, g, b] = hexToRgb(hex);
-      tctx.shadowColor = `rgba(${r},${g},${b},1)`;
-      tctx.shadowBlur = 15;
-      tctx.lineWidth = 2.5;
-      tctx.strokeStyle = `rgba(${r},${g},${b},0.98)`;
+      // O‘qilishi birinchi o‘rinda: kuchli neon glow o‘rniga nozik kontur.
+      tctx.shadowColor = `rgba(${r},${g},${b},0.32)`;
+      tctx.shadowBlur = 3;
+      tctx.lineWidth = 1.1;
+      tctx.strokeStyle = "rgba(18, 12, 30, 0.82)";
       tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
       tctx.shadowBlur = 0;
-      tctx.fillStyle = "#ffffff";
+      tctx.fillStyle = "#fffdf8";
       tctx.fillText(displayLabel, tc.width * 0.5, tc.height * 0.5);
       return tc;
     }
