@@ -818,7 +818,7 @@
       );
       focusTextSprite = makeTextSprite(currentName, "#ffffff", 'Georgia, "Times New Roman", serif', 20);
       // Yakuniy ism uchun bitta nafis kalligrafik shrift va yorqin, uyg‘un atirgul ranglari.
-      const mosaicColors = ["#fff2f7", "#ffb4ce", "#ff83ad", "#f45b91", "#ffd5e3"];
+      const mosaicColors = ["#fffaff", "#ffd2e2"];
       finalMosaicTextSprites = mosaicColors.map((hex) =>
         makeTextSprite(currentName, hex, '"Great Vibes", "Parisienne", cursive', 26)
       );
@@ -976,7 +976,8 @@
       const img = maskCtx.getImageData(0, 0, nw, nh).data;
       const solidPts = [];
       const edgePts = [];
-      const step = 4;
+      // Yirikroq qadam: mozaika ichidagi matn markazlari bir-biridan uzoqroq joylashadi.
+      const step = 6;
       for (let y = 4; y < nh - 4; y += step) {
         for (let x = 4; x < nw - 4; x += step) {
           const a = img[(y * nw + x) * 4 + 3];
@@ -1398,8 +1399,9 @@
         const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
         const spriteIndex = fontOffset + p.colorIdx;
         const mosaicPass = morphT >= 0.96 && dispT < 0.05;
-        // Yakuniy mozaikada nuqtalarning uchdan biri olib tashlanadi: yozuvlar nafas oladi.
-        if (mosaicPass && p.stampIndex % 3 === 0) return;
+        // 40% asosiy tiniq yozuvlar; qolganlari orqa qatlamda juda xira turadi.
+        const primaryMosaicStamp = p.stampIndex % 5 < 2;
+        if (mosaicPass && !primaryMosaicStamp) ctx.globalAlpha *= 0.15;
         const isFocused = closeupScene && camZoomForStamp > 2.2 && p.isFocusStamp;
         const isBlurred = p.focusBlur > 1.5 && !isFocused && !mosaicPass;
         const blurLevel = p.focusBlur < 8 ? 0 : p.focusBlur < 10 ? 1 : 2;
@@ -1415,7 +1417,8 @@
         const isHighlightStamp = p.twinklePhase < 0.72;
         const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.08 : 1;
         const focusScale = isFocused ? 1.62 : 1;
-        const th = (mosaicPass ? Math.max(22, s * 1.22) : Math.max(12, s * 0.88)) * stampPulse * focusScale;
+        const mosaicScale = mosaicPass ? (primaryMosaicStamp ? 2.0 : 0.82) : 0.88;
+        const th = (mosaicPass ? Math.max(44, s * 2.44) : Math.max(12, s * mosaicScale)) * stampPulse * focusScale;
         const stampAlpha = isFocused ? 1 : (closeupScene ? ctx.globalAlpha * 0.30 : ctx.globalAlpha);
         if (closeupScene && !isFocused) ctx.globalAlpha = stampAlpha;
         const tw = th * aspect;
@@ -1429,7 +1432,7 @@
         const mosaicCenterX = mosaicPass ? CX + (p.px - CX) * 0.91 : p.px;
         const dx = mosaicCenterX + awayX / awayLen * separation - dw * 0.5;
         const dy = p.py + awayY / awayLen * separation - dh * 0.5;
-        if (transitionBlurStrength > 0.025) {
+        if (!mosaicPass && transitionBlurStrength > 0.025) {
           const trail = transitionBlurStrength * (0.8 + Math.min(1, p.focusBlur / 7) * 0.7);
           ctx.globalAlpha = stampAlpha * 0.13 * trail;
           ctx.drawImage(spr, dx - 5.5 * trail, dy + 2.2 * trail, dw, dh);
