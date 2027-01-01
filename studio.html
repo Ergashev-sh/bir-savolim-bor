@@ -1260,13 +1260,17 @@
             const dStart = 12.55 + (1 - edgeBias) * 0.32 + p.delay * 0.14;
             const u = clamp((t - dStart) / 1.25, 0, 1);
             const e = easeOutCubic(u);
-            // Yozuv o‘ngdan chapga mayin shamol sweep bilan mayda uchqunlarga tarqaladi.
+            // Markazdan har tomonga, biroz yuqoriga ko‘tarilib sokin sochilish.
             const drift = easeOutCubic(u);
-            const lift = (75 + p.delay * 150) * drift;
-            const windSweep = 520 * drift;
-            x = p.nx + p.dx * drift * 0.30 - windSweep + Math.sin(u * 4.2 + p.twinklePhase) * 30 * drift;
-            y = p.ny + (p.dy - 40) * drift - lift + Math.sin(u * 5.0 + p.twinklePhase) * 18 * drift;
-            z = p.nz + p.dz * drift * 0.35 - 110 * drift;
+            const radialLen = Math.max(1, Math.hypot(p.nx, p.ny));
+            const radialX = p.nx / radialLen;
+            const radialY = p.ny / radialLen;
+            const spread = 430 * drift;
+            const lift = (95 + p.delay * 105) * drift;
+            const gentleWave = Math.sin(u * 4.2 + p.twinklePhase) * 24 * drift;
+            x = p.nx + radialX * spread + p.dx * drift * 0.16 + gentleWave;
+            y = p.ny + radialY * spread - lift + p.dy * drift * 0.12 + Math.sin(u * 5.0 + p.twinklePhase) * 15 * drift;
+            z = p.nz + p.dz * drift * 0.22 - 65 * drift;
             alpha = (1 - smoothstep(0.62, 1.0, u)) * (p.isTextStamp ? 0.92 : 0.96);
           }
         }
@@ -1421,7 +1425,9 @@
         const awayX = p.px - CX, awayY = p.py - CY;
         const awayLen = Math.max(1, Math.hypot(awayX, awayY));
         const separation = closeupScene && !isFocused ? 18 : 0;
-        const dx = p.px + awayX / awayLen * separation - dw * 0.5;
+        // Yakuniy katta ismning umumiy silueti 9% ixcham: chetlarda xavfsiz bo‘shliq qoladi.
+        const mosaicCenterX = mosaicPass ? CX + (p.px - CX) * 0.91 : p.px;
+        const dx = mosaicCenterX + awayX / awayLen * separation - dw * 0.5;
         const dy = p.py + awayY / awayLen * separation - dh * 0.5;
         if (transitionBlurStrength > 0.025) {
           const trail = transitionBlurStrength * (0.8 + Math.min(1, p.focusBlur / 7) * 0.7);
