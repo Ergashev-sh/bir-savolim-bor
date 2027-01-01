@@ -1166,7 +1166,6 @@
 
     function getCamera(t) {
       let zoom = 1.0, yaw = 0.0, pitch = 0.0;
-      // Focus nuqtasi yurak sirtidagi haqiqiy yozuvlar tekisligiga yaqin.
       let focusX = 0, focusY = -8, focusZ = 145;
       if (t < 2.8) {
         const u = easeOutCubic(t / 2.8);
@@ -1175,8 +1174,7 @@
         pitch = lerp(0.14, 0.04, u);
       } else if (t < 4.35) {
         const u = easeInOutCubic((t - 2.8) / 1.55);
-        // Oddiy ekran zoomi emas: kamera yurak sirtidagi yozuvga yaqinlashadi.
-        zoom = lerp(0.98, 4.35, u);
+        zoom = lerp(0.98, 5.0, u);
         focusX = lerp(0, FIRST_NAME_FOCUS.x, u);
         focusY = lerp(-8, FIRST_NAME_FOCUS.y, u);
         focusZ = lerp(145, FIRST_NAME_FOCUS.z, u);
@@ -1184,59 +1182,48 @@
         pitch = lerp(0.04, -0.035, u);
       } else if (t < 5.3) {
         const u = easeInOutCubic((t - 4.35) / 0.95);
-        zoom = lerp(4.35, 4.05, u);
+        zoom = lerp(5.0, 4.85, u);
         focusX = FIRST_NAME_FOCUS.x;
         focusY = FIRST_NAME_FOCUS.y;
         focusZ = FIRST_NAME_FOCUS.z;
-        yaw = lerp(-0.12, 0.10, u);
-        pitch = lerp(-0.035, 0.025, u);
-      } else if (t < 6.65) {
-        const u = easeInOutCubic((t - 5.3) / 1.35);
-        zoom = lerp(4.05, 0.90, u);
-        focusX = lerp(FIRST_NAME_FOCUS.x, 0, u);
-        focusY = lerp(FIRST_NAME_FOCUS.y, -8, u);
-        focusZ = lerp(FIRST_NAME_FOCUS.z, 145, u);
-        yaw = lerp(0.10, 0.36, u);
-        pitch = lerp(0.025, 0.08, u);
-      } else if (t < 7.6) {
-        const u = easeInOutCubic((t - 6.65) / 0.95);
-        zoom = lerp(0.90, 1.06, u);
-        yaw = lerp(0.36, 0.14, u);
-        pitch = lerp(0.08, 0.03, u);
-      } else if (t < 7.6) {
-        const u = easeInOutCubic((t - 6.65) / 0.95);
-        zoom = lerp(0.90, 1.06, u);
-        yaw = lerp(0.36, 0.14, u);
-        pitch = lerp(0.08, 0.03, u);
-      } else if (t < 8.55) {
-        const u = easeInOutCubic((t - 7.6) / 0.95);
-        zoom = lerp(1.06, 4.05, u);
-        focusX = lerp(0, SECOND_NAME_FOCUS.x, u);
-        focusY = lerp(-8, SECOND_NAME_FOCUS.y, u);
-        focusZ = lerp(145, SECOND_NAME_FOCUS.z, u);
-        yaw = lerp(0.14, -0.12, u);
-        pitch = lerp(0.03, -0.035, u);
-      } else if (t < 9.2) {
-        const u = easeInOutCubic((t - 8.55) / 0.65);
-        zoom = lerp(4.05, 3.85, u);
+        yaw = lerp(-0.12, 0.02, u);
+        pitch = lerp(-0.035, 0.015, u);
+      } else if (t < 8.05) {
+        // Kamera uzoqlashmaydi: yurak sirtiga yaqin masofani saqlab,
+        // birinchi yozuvdan ikkinchisiga egri orbit/rakurs bilan o'tadi.
+        const u = easeInOutCubic((t - 5.3) / 2.75);
+        const arc = Math.sin(u * Math.PI);
+        zoom = lerp(4.85, 4.65, u);
+        focusX = lerp(FIRST_NAME_FOCUS.x, SECOND_NAME_FOCUS.x, u) + arc * 34;
+        focusY = lerp(FIRST_NAME_FOCUS.y, SECOND_NAME_FOCUS.y, u) - arc * 24;
+        focusZ = lerp(FIRST_NAME_FOCUS.z, SECOND_NAME_FOCUS.z, u) - arc * 18;
+        yaw = lerp(0.02, -0.10, u) + Math.sin(u * Math.PI * 1.4) * 0.16;
+        pitch = lerp(0.015, -0.025, u) + arc * 0.035;
+      } else if (t < 9.55) {
+        const u = easeInOutCubic((t - 8.05) / 1.5);
+        zoom = lerp(4.65, 5.0, u);
         focusX = SECOND_NAME_FOCUS.x;
         focusY = SECOND_NAME_FOCUS.y;
         focusZ = SECOND_NAME_FOCUS.z;
-        yaw = lerp(-0.12, 0.10, u);
-        pitch = lerp(-0.035, 0.025, u);
-      } else if (t < 10.2) {
-        const u = easeInOutCubic((t - 9.2) / 1.0);
-        zoom = lerp(3.85, 0.99, u);
+        yaw = lerp(-0.10, 0.02, u);
+        pitch = lerp(-0.025, 0.015, u);
+      } else if (t < 10.35) {
+        const u = easeInOutCubic((t - 9.55) / 0.8);
+        zoom = lerp(5.0, 0.99, u);
         focusX = lerp(SECOND_NAME_FOCUS.x, 0, u);
         focusY = lerp(SECOND_NAME_FOCUS.y, -8, u);
         focusZ = lerp(SECOND_NAME_FOCUS.z, 145, u);
-        yaw = lerp(0.10, 0.0, u);
-        pitch = lerp(0.025, 0.0, u);
+        yaw = lerp(0.02, 0.0, u);
+        pitch = lerp(0.015, 0.0, u);
       } else if (t < 11.2) {
-        const u = easeInOutCubic((t - 10.2) / 1.0);
+        const u = easeInOutCubic((t - 10.35) / 0.85);
         zoom = lerp(0.99, 1.07, u);
         yaw = Math.sin(u * Math.PI * 1.15) * 0.12;
         pitch = Math.sin(u * Math.PI) * 0.03;
+      } else if (t < 12.6) {
+        zoom = 1.07;
+        yaw = 0.02;
+        pitch = 0;
       } else {
         const u = easeInCubic((t - 12.6) / 1.4);
         zoom = lerp(1.07, 1.18, u);
@@ -1479,7 +1466,7 @@
         const twinkle = 0.72 + 0.28 * Math.sin(t * p.twinkleFreq + p.twinklePhase);
         const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
         p.pAlpha = alpha * twinkle * depthCue;
-        const closeupActive = (t >= 3.65 && t <= 5.25) || (t >= 8.05 && t <= 9.2);
+        const closeupActive = t >= 3.65 && t <= 9.55;
         if (closeupActive && cam.zoom > 2.2) {
           const focusDistance = Math.hypot(p.px - CX, p.py - CY);
           p.focusBlur = clamp((focusDistance - 52) / 34, 0, 7);
