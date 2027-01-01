@@ -797,14 +797,14 @@
       gctx.fillStyle = glow;
       gctx.fillRect(0, 0, size, size);
 
-      gctx.fillStyle = "rgba(255,255,255,0.92)";
+      // Katta to‘rt qirrali yulduz o‘rniga markaziy mayin nur va kichik yumaloq uchqun.
+      const core = gctx.createRadialGradient(h, h, 0, h, h, size * 0.22);
+      core.addColorStop(0, "rgba(255,250,244,0.58)");
+      core.addColorStop(0.32, `rgba(${r},${g},${b},0.34)`);
+      core.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      gctx.fillStyle = core;
       gctx.beginPath();
-      gctx.moveTo(h, 4);
-      gctx.quadraticCurveTo(h + 2.5, h - 2.5, size - 4, h);
-      gctx.quadraticCurveTo(h + 2.5, h + 2.5, h, size - 4);
-      gctx.quadraticCurveTo(h - 2.5, h + 2.5, 4, h);
-      gctx.quadraticCurveTo(h - 2.5, h - 2.5, h, 4);
-      gctx.closePath();
+      gctx.arc(h, h, size * 0.22, 0, Math.PI * 2);
       gctx.fill();
       return c;
     }
@@ -1072,7 +1072,7 @@
       for (let i = 0; i < TOTAL_P; i++) {
         const isHeart = i < HEART_COUNT;
         const isTextStamp = isHeart;
-        const isSpark = !isHeart && rand() < 0.35;
+        const isSpark = !isHeart && rand() < 0.12;
 
         const ang = rand() * Math.PI * 2;
         const elev = (rand() - 0.5) * Math.PI;
@@ -1103,7 +1103,7 @@
           dz: (rand() - 0.5) * 480,
           colorIdx: Math.floor(rand() * 5),
           golden: rand() < 0.27,
-          size: isTextStamp ? (12 + rand() * 5) : isSpark ? (22 + rand() * 20) : (isHeart ? 11 + rand() * 17 : 8 + rand() * 16),
+          size: isTextStamp ? (12 + rand() * 5) : isSpark ? (6 + rand() * 5) : (isHeart ? 11 + rand() * 17 : 8 + rand() * 16),
           delay: rand(),
           twinkleFreq: 2.2 + rand() * 4.2,
           twinklePhase: rand() * Math.PI * 2,
@@ -1158,6 +1158,8 @@
 
     const FIRST_NAME_FOCUS = findFocusPoint(0, -135);
     const SECOND_NAME_FOCUS = findFocusPoint(5, 135);
+    const FIRST_NAME_FOCUS_INDEX = heartTargets.indexOf(FIRST_NAME_FOCUS);
+    const SECOND_NAME_FOCUS_INDEX = heartTargets.indexOf(SECOND_NAME_FOCUS);
 
     function getCamera(t) {
       let zoom = 1.0, yaw = 0.0, pitch = 0.0;
@@ -1399,8 +1401,8 @@
 
       // Close-up paytida bokeh obyektlari kichrayadi va deyarli yoqoladi.
       const closeupScene = t >= 2.8 && t <= 9.55;
-      const bokehScale = closeupScene ? 0.30 : 1;
-      const bokehOpacity = closeupScene ? 0.24 : 1;
+      const bokehScale = closeupScene ? 0.18 : 1;
+      const bokehOpacity = closeupScene ? 0.12 : 1;
       // Floating bokeh parallax
       ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < BOKEH_COUNT; i++) {
@@ -1420,8 +1422,24 @@
       const auraFadeIn = smoothstep(0.3, 2.2, t);
       const auraFadeOut = 1 - smoothstep(12.6, 13.9, t);
       const auraSize = 460 * cam.zoom * (1 + beatPulse * 0.035);
-      ctx.globalAlpha = auraFadeIn * auraFadeOut * (0.72 + beatPulse * 0.30);
+      const closeupAuraFade = cam.zoom > 2.0 ? 0.20 : 1;
+      ctx.globalAlpha = auraFadeIn * auraFadeOut * (0.72 + beatPulse * 0.30) * closeupAuraFade;
       ctx.drawImage(coreAuraSprite, CX - auraSize, CY - auraSize + 10, auraSize * 2, auraSize * 2);
+
+      // Yakuniy mozaika uchun yumshoq qoramtir vignette: mayda yozuvlar fonidan ajraladi.
+      const mosaicContrast = smoothstep(9.95, 10.85, t) * (1 - smoothstep(12.58, 12.95, t));
+      if (mosaicContrast > 0.001) {
+        const vg = ctx.createRadialGradient(CX, CY, 220, CX, CY, 1120);
+        vg.addColorStop(0, "rgba(5,2,10,0.22)");
+        vg.addColorStop(0.58, "rgba(5,2,10,0.34)");
+        vg.addColorStop(1, "rgba(2,1,6,0.62)");
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = mosaicContrast;
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
 
       // Project particles
       const cosY = Math.cos(cam.yaw);
@@ -1465,11 +1483,12 @@
             const st = 9.1 + p.delay * 0.62;
             const en = st + 1.38;
             const m = easeInOutCubic(clamp((t - st) / (en - st), 0, 1));
-            const arc = Math.sin(m * Math.PI) * (90 + p.delay * 140);
-            const aAngle = m * Math.PI * 1.2 * p.swirlDir;
-            x = lerp(p.hx, p.nx, m) + Math.cos(aAngle) * arc * 0.35;
-            y = lerp(p.hy, p.ny, m) + Math.sin(m * Math.PI) * (-55 + p.delay * 110);
-            z = lerp(p.hz, p.nz, m) + Math.sin(aAngle) * arc * 0.55;
+            // 9.15–10.8s: nuqtalar yassi chiziqqa yig‘ilmasligi uchun keng 3D yoy.
+            const arc = Math.sin(m * Math.PI) * (145 + p.delay * 185);
+            const aAngle = m * Math.PI * 1.45 * p.swirlDir;
+            x = lerp(p.hx, p.nx, m) + Math.cos(aAngle) * arc * 0.46;
+            y = lerp(p.hy, p.ny, m) + Math.sin(m * Math.PI) * (-145 + p.delay * 290);
+            z = lerp(p.hz, p.nz, m) + Math.sin(aAngle) * arc * 0.68;
             const settle = smoothstep(10.5, 11.45, t);
             // Yurakdagi matnli zarrachalar katta ismning mozaikasini tashkil qiladi:
             // manzilga yetgach ham ko‘rinib turadi; faqat dekorativ zarrachalar xiralashadi.
@@ -1522,7 +1541,7 @@
         const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
         p.pAlpha = alpha * twinkle * depthCue;
         // Blur kamera zoomiga bog‘langan: uzoqlashishda ham silliq kamayadi.
-        const blurFade = smoothstep(1.3, 3.6, cam.zoom);
+        const blurFade = smoothstep(1.25, 3.8, cam.zoom);
         const focusDistance = Math.hypot(p.px - CX, p.py - CY);
         const targetBlur = clamp((focusDistance - 34) / 25, 0, 9);
         p.focusBlur = targetBlur * blurFade;
@@ -1530,20 +1549,13 @@
         p.pAlpha *= lerp(1, 0.24, backgroundFade);
       }
 
-      // Yaqin planda markazga eng yaqin bitta matnli zarracha asosiy fokus bo‘ladi.
+      // Kamera yo‘nalishiga mos ravishda birinchi yoki ikkinchi ism fokuslanadi.
       const focusedCloseup = cam.zoom > 2.2 && t >= 2.8 && t <= 9.55;
-      let focusStampIndex = -1;
-      if (focusedCloseup) {
-        let nearestDistance = Infinity;
-        for (let i = 0; i < HEART_COUNT; i++) {
-          const p = particles[i];
-          const d = Math.hypot(p.px - CX, p.py - CY);
-          if (p.pAlpha > 0.02 && d < nearestDistance) {
-            nearestDistance = d;
-            focusStampIndex = i;
-          }
-        }
-      }
+      const dFirst = Math.hypot(cam.focusX - FIRST_NAME_FOCUS.x, cam.focusY - FIRST_NAME_FOCUS.y, cam.focusZ - FIRST_NAME_FOCUS.z);
+      const dSecond = Math.hypot(cam.focusX - SECOND_NAME_FOCUS.x, cam.focusY - SECOND_NAME_FOCUS.y, cam.focusZ - SECOND_NAME_FOCUS.z);
+      const focusStampIndex = focusedCloseup
+        ? (dFirst <= dSecond ? FIRST_NAME_FOCUS_INDEX : SECOND_NAME_FOCUS_INDEX)
+        : -1;
       for (let i = 0; i < HEART_COUNT; i++) particles[i].isFocusStamp = i === focusStampIndex;
 
       currentRenderZoom = cam.zoom;
@@ -1615,38 +1627,39 @@
         const pulse = 0.5 + 0.5 * Math.sin(t * (1.65 + p.twinkleFreq * 0.18) + p.twinklePhase);
         const isHighlightStamp = p.twinklePhase < 0.72;
         const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.13 : 1;
-        const focusScale = isFocused ? 1.4 : (morphT >= 0.96 ? 0.78 : 1);
+        const focusScale = isFocused ? 1.4 : (morphT >= 0.96 ? 0.76 : 1);
         const th = Math.max(12, s * 0.88) * stampPulse * focusScale;
-        if (closeupScene && !isFocused) ctx.globalAlpha *= 0.20;
+        const stampAlpha = closeupScene && !isFocused ? ctx.globalAlpha * 0.20 : ctx.globalAlpha;
+        if (closeupScene && !isFocused) ctx.globalAlpha = stampAlpha;
         const tw = th * aspect;
         const pad = isBlurred ? 12 : 0;
         const dw = tw + pad * 2, dh = th + pad * 2;
-        const dx = p.px - dw * 0.5, dy = p.py - dh * 0.5;
+        // Fokusdan tashqari yozuvlar bir-biriga yopishmasligi uchun yengil radial ajratish.
+        const awayX = p.px - CX, awayY = p.py - CY;
+        const awayLen = Math.max(1, Math.hypot(awayX, awayY));
+        const separation = closeupScene && !isFocused ? 10 : 0;
+        const dx = p.px + awayX / awayLen * separation - dw * 0.5;
+        const dy = p.py + awayY / awayLen * separation - dh * 0.5;
         if (transitionBlurStrength > 0.025) {
-          // Harakat yo‘nalishi bo‘ylab ikki yengil iz; markaziy yozuv o‘qiladigan qoladi.
           const trail = transitionBlurStrength * (0.8 + Math.min(1, p.focusBlur / 7) * 0.7);
-          ctx.globalAlpha *= 0.13 * trail;
+          ctx.globalAlpha = stampAlpha * 0.13 * trail;
           ctx.drawImage(spr, dx - 5.5 * trail, dy + 2.2 * trail, dw, dh);
           ctx.drawImage(spr, dx - 2.8 * trail, dy + 1.1 * trail, dw, dh);
-          ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
         }
         const mosaicPass = morphT >= 0.96 && dispT < 0.05;
-        if (isFocused || mosaicPass) {
-          ctx.save();
-          ctx.globalCompositeOperation = "source-over";
-          ctx.globalAlpha = isFocused ? Math.min(1, p.pAlpha * stampVisibility) : clamp(p.pAlpha * stampVisibility, 0, 1);
-          ctx.drawImage(spr, dx, dy, dw, dh);
-          ctx.restore();
-        } else {
-          ctx.drawImage(spr, dx, dy, dw, dh);
-        }
+        ctx.save();
+        ctx.globalCompositeOperation = (isFocused || mosaicPass) ? "source-over" : "lighter";
+        ctx.globalAlpha = stampAlpha;
+        if (isFocused) ctx.filter = "brightness(1.38) saturate(1.18)";
+        ctx.drawImage(spr, dx, dy, dw, dh);
+        ctx.restore();
         if (alivePhase > 0.02 && isHighlightStamp && pulse > 0.91 && !isBlurred) {
-          const glintAlpha = alivePhase * (pulse - 0.91) * 5.2 * stampVisibility;
-          const glintSize = Math.max(5, s * 0.42) * (0.82 + pulse * 0.22);
+          const glintAlpha = alivePhase * (pulse - 0.91) * 1.8 * stampVisibility;
+          const glintSize = Math.max(2.5, s * 0.16) * (0.82 + pulse * 0.22);
           const glint = p.golden ? goldSparkSprite : sparkSprites[p.colorIdx];
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          ctx.globalAlpha = glintAlpha * 0.72;
+          ctx.globalAlpha = glintAlpha * 0.28;
           ctx.drawImage(glint, p.px - glintSize, p.py - glintSize, glintSize * 2, glintSize * 2);
           ctx.restore();
         }
@@ -1655,21 +1668,22 @@
 
       const dispersingHeart = p.isHeart && dispT >= 0.05;
       // Tarqalishda faqat taxminan 15–20 ta tanlangan nozik zarracha ko‘rinadi.
-      if (dispersingHeart && p.twinklePhase > 0.07) return;
+      if (dispersingHeart && p.twinklePhase > 0.035) return;
       const finalNameHold = t >= 11.8 && t < 12.65;
       const decorativeScale = finalNameHold && !p.isHeart ? 0.30 : 1;
-      const closeupFxScale = currentRenderZoom > 2.0 ? 0.30 : 1;
+      const closeupFxScale = currentRenderZoom > 1.8 ? 0.24 : 1;
       const drawSize = s * (dispersingHeart ? 0.30 : decorativeScale) * closeupFxScale;
+      const sparkleOpacity = p.isSpark ? 0.38 : 0.78;
       const spr = dispersingHeart
         ? (p.golden ? goldSparkSprite : sparkSprites[p.colorIdx])
         : (p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx]);
       if (transitionBlurStrength > 0.025) {
         const trail = transitionBlurStrength * 0.72;
-        ctx.globalAlpha *= 0.12 * trail;
+        ctx.globalAlpha *= 0.08 * trail * sparkleOpacity;
         ctx.drawImage(spr, p.px - drawSize - 5.5 * trail, p.py - drawSize + 2.2 * trail, drawSize * 2, drawSize * 2);
         ctx.drawImage(spr, p.px - drawSize - 2.8 * trail, p.py - drawSize + 1.1 * trail, drawSize * 2, drawSize * 2);
-        ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
       }
+      ctx.globalAlpha = clamp(p.pAlpha * sparkleOpacity, 0, 1);
       ctx.drawImage(spr, p.px - drawSize, p.py - drawSize, drawSize * 2, drawSize * 2);
     }
 
