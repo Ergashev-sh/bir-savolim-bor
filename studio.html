@@ -585,8 +585,8 @@
 
       <div class="phases-list" id="phaseChips">
         <div class="phase-chip active" data-p="0"><strong>0–2.8s</strong>Yig‘ilish</div>
-        <div class="phase-chip" data-p="1"><strong>2.8–5.2s</strong>Zoom+1-urish</div>
-        <div class="phase-chip" data-p="2"><strong>5.2–7.5s</strong>Zoom+2-urish</div>
+        <div class="phase-chip" data-p="1"><strong>2.8–5.2s</strong>Birinchi ism</div>
+        <div class="phase-chip" data-p="2"><strong>5.2–7.5s</strong>Uzoqlashish</div>
         <div class="phase-chip" data-p="3"><strong>7.5–12.6s</strong>3D Ism</div>
         <div class="phase-chip" data-p="4"><strong>12.6–14s</strong>Tarqalish</div>
       </div>
@@ -1467,6 +1467,14 @@
         const twinkle = 0.72 + 0.28 * Math.sin(t * p.twinkleFreq + p.twinklePhase);
         const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
         p.pAlpha = alpha * twinkle * depthCue;
+        const closeupActive = (t >= 3.65 && t <= 5.25) || (t >= 8.05 && t <= 9.2);
+        if (closeupActive && cam.zoom > 2.2) {
+          const focusDistance = Math.hypot(p.px - CX, p.py - CY);
+          p.focusBlur = clamp((focusDistance - 52) / 34, 0, 7);
+          p.pAlpha *= 1 - clamp((focusDistance - 70) / 520, 0, 0.58);
+        } else {
+          p.focusBlur = 0;
+        }
       }
 
       orderIdx.sort(sortByDepthDesc);
@@ -1502,6 +1510,7 @@
       if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
 
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
+      ctx.filter = p.focusBlur > 0.15 ? "blur(" + p.focusBlur.toFixed(1) + "px)" : "none";
 
       if (p.isHeart && morphT < 0.72 && dispT < 0.05) {
         const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
@@ -1511,11 +1520,13 @@
         const th = Math.max(12, s * 0.88);
         const tw = th * aspect;
         ctx.drawImage(spr, p.px - tw * 0.5, p.py - th * 0.5, tw, th);
+        ctx.filter = "none";
         return;
       }
 
       const spr = p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx];
       ctx.drawImage(spr, p.px - s, p.py - s, s * 2, s * 2);
+      ctx.filter = "none";
     }
 
     // ======== AUDIO PIPELINE ========
