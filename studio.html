@@ -1135,6 +1135,8 @@
 
     function getCamera(t) {
       let zoom = 1.0, yaw = 0.0, pitch = 0.0;
+      // Focus nuqtasi yurak sirtidagi haqiqiy yozuvlar tekisligiga yaqin.
+      let focusX = 0, focusY = -8, focusZ = 145;
       if (t < 2.8) {
         const u = easeOutCubic(t / 2.8);
         zoom = lerp(0.72, 0.98, u);
@@ -1142,19 +1144,29 @@
         pitch = lerp(0.14, 0.04, u);
       } else if (t < 4.35) {
         const u = easeInOutCubic((t - 2.8) / 1.55);
-        zoom = lerp(0.98, 1.24, u);
-        yaw = lerp(0.22, -0.18, u);
-        pitch = lerp(0.04, -0.05, u);
+        // Oddiy ekran zoomi emas: kamera yurak sirtidagi yozuvga yaqinlashadi.
+        zoom = lerp(0.98, 4.35, u);
+        focusX = lerp(0, 42, u);
+        focusY = lerp(-8, -24, u);
+        focusZ = lerp(145, 175, u);
+        yaw = lerp(0.22, -0.12, u);
+        pitch = lerp(0.04, -0.035, u);
       } else if (t < 5.3) {
         const u = easeInOutCubic((t - 4.35) / 0.95);
-        zoom = lerp(1.24, 1.18, u);
-        yaw = lerp(-0.18, 0.06, u);
-        pitch = lerp(-0.05, 0.02, u);
+        zoom = lerp(4.35, 4.05, u);
+        focusX = lerp(42, 42, u);
+        focusY = lerp(-24, -24, u);
+        focusZ = lerp(175, 175, u);
+        yaw = lerp(-0.12, 0.10, u);
+        pitch = lerp(-0.035, 0.025, u);
       } else if (t < 6.65) {
         const u = easeInOutCubic((t - 5.3) / 1.35);
-        zoom = lerp(1.18, 0.90, u);
-        yaw = lerp(0.06, 0.36, u);
-        pitch = lerp(0.02, 0.08, u);
+        zoom = lerp(4.05, 0.90, u);
+        focusX = lerp(42, 0, u);
+        focusY = lerp(-24, -8, u);
+        focusZ = lerp(175, 145, u);
+        yaw = lerp(0.10, 0.36, u);
+        pitch = lerp(0.025, 0.08, u);
       } else if (t < 7.6) {
         const u = easeInOutCubic((t - 6.65) / 0.95);
         zoom = lerp(0.90, 1.06, u);
@@ -1181,7 +1193,7 @@
         yaw = lerp(0.02, -0.14, u);
         pitch = lerp(0.0, -0.08, u);
       }
-      return { zoom, yaw, pitch };
+      return { zoom, yaw, pitch, focusX, focusY, focusZ };
     }
 
     function getPhaseInfo(t) {
@@ -1398,10 +1410,14 @@
           }
         }
 
-        const rx = x * cosY + z * sinY;
-        const rz1 = -x * sinY + z * cosY;
-        const ry = y * cosP - rz1 * sinP;
-        const rz = y * sinP + rz1 * cosP;
+        // Kamerani focus nuqtasiga fizik jihatdan ko‘chiramiz; perspektiva chuqurligi saqlanadi.
+        const localX = x - (cam.focusX || 0);
+        const localY = y - (cam.focusY || 0);
+        const localZ = z - (cam.focusZ || 0);
+        const rx = localX * cosY + localZ * sinY;
+        const rz1 = -localX * sinY + localZ * cosY;
+        const ry = localY * cosP - rz1 * sinP;
+        const rz = localY * sinP + rz1 * cosP;
 
         const denom = FOV + rz;
         if (denom < 100) {
@@ -1458,7 +1474,7 @@
         const spr = textSprites[p.colorIdx];
         const aspect = spr.width / spr.height;
         // Yaqin kamerada har bir yozuv alohida o‘qiladigan bo‘lib kattalashadi.
-        const th = Math.max(9, s * 0.72);
+        const th = Math.max(12, s * 0.88);
         const tw = th * aspect;
         ctx.drawImage(spr, p.px - tw * 0.5, p.py - th * 0.5, tw, th);
         return;
