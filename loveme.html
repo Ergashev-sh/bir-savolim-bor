@@ -1820,11 +1820,7 @@
       const screenR = radPx * cam.zoom;
       // Prefer a unique language for each hotspot, then choose the nearest phrase in it.
       const hotspotLanguageOrder = ['HINDI', 'FRENCH', 'BENGALI', 'KOREAN'];
-      const usedHotspotLanguages = new Set(hotspotLanguageOrder.slice(0, Math.max(0, hs.activeIdx)));
-      let preferredLang = stop.badgeLang;
-      if (usedHotspotLanguages.has(preferredLang)) {
-        preferredLang = hotspotLanguageOrder.find((lang) => !usedHotspotLanguages.has(lang)) || preferredLang;
-      }
+      const preferredLang = hotspotLanguageOrder[clamp(hs.activeIdx, 0, hotspotLanguageOrder.length - 1)] || stop.badgeLang;
       const languagePool = LANG_PHRASES.filter((entry) => entry.lang === preferredLang);
       const preferredPhraseTexts = new Set(languagePool.map((entry) => entry.text));
       let activeWord = null;
