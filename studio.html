@@ -1392,8 +1392,9 @@
         const isBlurred = p.focusBlur > 1.5 && !isFocused;
         const blurLevel = p.focusBlur < 8 ? 0 : p.focusBlur < 10 ? 1 : 2;
         const cachedBlur = isBlurred ? blurredTextSprites[spriteIndex][blurLevel] : null;
-        const spr = isFocused ? focusTextSprite : (cachedBlur ? cachedBlur.canvas : textSprites[spriteIndex]);
-        const aspect = spr.width / spr.height;
+        const baseSprite = isFocused ? focusTextSprite : textSprites[spriteIndex];
+        const spr = isFocused ? focusTextSprite : (cachedBlur ? cachedBlur.canvas : baseSprite);
+        const aspect = baseSprite.width / baseSprite.height;
         // Yaqin planda bitta markaziy ism tiniq va yirik; qolganlari fon qatlamiga tushadi.
         const alivePhase = smoothstep(11.05, 11.55, t) * (1 - smoothstep(12.48, 12.62, t));
         const pulse = 0.5 + 0.5 * Math.sin(t * (1.65 + p.twinkleFreq * 0.18) + p.twinklePhase);
@@ -1404,7 +1405,7 @@
         const stampAlpha = isFocused ? 1 : (closeupScene ? ctx.globalAlpha * 0.30 : ctx.globalAlpha);
         if (closeupScene && !isFocused) ctx.globalAlpha = stampAlpha;
         const tw = th * aspect;
-        const pad = cachedBlur ? cachedBlur.padding : 0;
+        const pad = cachedBlur ? cachedBlur.padding * (th / baseSprite.height) : 0;
         const dw = tw + pad * 2, dh = th + pad * 2;
         // Fokusdan tashqari yozuvlar bir-biriga yopishmasligi uchun yengil radial ajratish.
         const awayX = p.px - CX, awayY = p.py - CY;
