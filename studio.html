@@ -1518,7 +1518,9 @@
 
       orderIdx.sort(sortByDepthDesc);
 
-      const nameRevealAlpha = smoothstep(10.15, 11.15, t);
+      // 10.5–11.2s: heart text stamps fade gently as the curved 3D name appears.
+      const nameRevealAlpha = smoothstep(10.5, 11.2, t);
+      const stampVisibility = 1 - nameRevealAlpha * 0.82;
       const splitPass = nameRevealAlpha > 0.02 && dispTGlobal < 0.88;
 
       ctx.globalCompositeOperation = "lighter";
@@ -1528,16 +1530,18 @@
         while (iCursor < TOTAL_P) {
           const p = particles[orderIdx[iCursor]];
           if (p.pz < 0) break;
-          drawParticle(p, morphTGlobal, dispTGlobal);
+          drawParticle(p, morphTGlobal, dispTGlobal, stampVisibility);
           iCursor++;
         }
-        // Katta tayyor yozuv ustidan yopishtirilmaydi: ism faqat yurakdagi text-stamplardan yig‘iladi.
       }
 
       ctx.globalCompositeOperation = "lighter";
       for (; iCursor < TOTAL_P; iCursor++) {
-        drawParticle(particles[orderIdx[iCursor]], morphTGlobal, dispTGlobal);
+        drawParticle(particles[orderIdx[iCursor]], morphTGlobal, dispTGlobal, stampVisibility);
       }
+
+      // 3D yozuv ustidan sekin paydo bo‘ladi; mayda ismlar 18% ko‘rinishda qoladi.
+      if (t >= 10.5 && t < 12.6) drawCurvedExtrudedName(t, cam, nameRevealAlpha);
 
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
@@ -1556,7 +1560,7 @@
       }
     }
 
-    function drawParticle(p, morphT, dispT) {
+    function drawParticle(p, morphT, dispT, stampVisibility = 1) {
       if (p.pAlpha <= 0.015) return;
       const s = p.size * p.pScale;
       if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
@@ -1564,6 +1568,7 @@
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
 
       if (p.isTextStamp && dispT < 0.05) {
+        ctx.globalAlpha *= stampVisibility;
         const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
         const spriteIndex = fontOffset + p.colorIdx;
         const isBlurred = p.focusBlur > 1.5;
