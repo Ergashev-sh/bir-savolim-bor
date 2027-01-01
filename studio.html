@@ -1354,7 +1354,8 @@
     let transitionBlurStrength = 0;
     function render(t) {
       const pal = PALETTES[activePaletteKey];
-      const beat = 1.0;
+      const beatPulse = getBeatPulse(t);
+      const beat = 1.0 + beatPulse * 0.045;
       const cam = getCamera(t);
       // 5.3–8.05s oralig‘idagi kamera orbitida yo‘nalishli, qisqa motion blur.
       const transitionU = clamp((t - 5.3) / 2.75, 0, 1);
@@ -1398,8 +1399,8 @@
       // Soft core aura
       const auraFadeIn = smoothstep(0.3, 2.2, t);
       const auraFadeOut = 1 - smoothstep(12.6, 13.9, t);
-      const auraSize = 460 * cam.zoom;
-      ctx.globalAlpha = auraFadeIn * auraFadeOut * 0.72;
+      const auraSize = 460 * cam.zoom * (1 + beatPulse * 0.035);
+      ctx.globalAlpha = auraFadeIn * auraFadeOut * (0.72 + beatPulse * 0.30);
       ctx.drawImage(coreAuraSprite, CX - auraSize, CY - auraSize + 10, auraSize * 2, auraSize * 2);
 
       // Project particles
@@ -1460,6 +1461,13 @@
             z = p.nz + p.dz * e;
             alpha = (1 - smoothstep(0.28, 1.0, u)) * (p.isTextStamp ? 0.55 : 0.96);
           }
+        }
+
+        // Bass zarbasida yurak zarrachalari markazdan 3–4.5% kengayib, silliq qaytadi.
+        if (p.isHeart) {
+          x *= beat;
+          y *= beat;
+          z *= beat;
         }
 
         // Kamerani focus nuqtasiga fizik jihatdan ko‘chiramiz; perspektiva chuqurligi saqlanadi.
@@ -1571,8 +1579,109 @@
     let audioDest = null;
     const PROJECT_AUDIO_URL = "./Musiqa.mp3";
     let hasAudioFile = true;
+    let decodedProjectAudioPromise = null;
+    let beatTimes = [];
+    let beatAnalysisPromise = null;
     audioEl.src = PROJECT_AUDIO_URL;
     audioEl.load();
+
+    async function loadDecodedProjectAudio() {
+      if (!decodedProjectAudioPromise) {
+        decodedProjectAudioPromise = (async () => {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) throw new Error("AudioContext qo‘llab-quvvatlanmaydi.");
+          const response = await fetch(PROJECT_AUDIO_URL);
+          if (!response.ok) throw new Error("Musiqa.mp3 yuklanmadi.");
+          const bytes = await response.arrayBuffer();
+          const decodeContext = new AC();
+          try {
+            return await decodeContext.decodeAudioData(bytes.slice(0));
+          } finally {
+            await decodeContext.close();
+          }
+        })().catch((err) => {
+          decodedProjectAudioPromise = null;
+          throw err;
+        });
+      }
+      return decodedProjectAudioPromise;
+    }
+
+    async function analyzeProjectBeats() {
+      const audio = await loadDecodedProjectAudio();
+      const sampleRate = audio.sampleRate;
+      const offset = Math.max(0, Number(audioOffsetInput.value) || 0);
+      const start = Math.floor(offset * sampleRate);
+      const end = Math.min(audio.length, start + Math.ceil(DURATION * sampleRate));
+      const windowSize = Math.max(1, Math.floor(sampleRate * 0.055));
+      const cutoff = 1 - Math.exp(-2 * Math.PI * 145 / sampleRate);
+      const bassEnvelope = [];
+      let low = 0;
+      let windowEnergy = 0;
+      let count = 0;
+
+      for (let i = start; i < end; i++) {
+        let mono = 0;
+        for (let ch = 0; ch < audio.numberOfChannels; ch++) {
+          mono += audio.getChannelData(ch)[i] / audio.numberOfChannels;
+        }
+        low += cutoff * (mono - low);
+        windowEnergy += low * low;
+        count++;
+        if (count >= windowSize || i === end - 1) {
+          bassEnvelope.push(Math.sqrt(windowEnergy / Math.max(1, count)));
+          windowEnergy = 0;
+          count = 0;
+        }
+      }
+
+      const candidates = [];
+      const radius = 5;
+      for (let i = radius; i < bassEnvelope.length - radius; i++) {
+        const value = bassEnvelope[i];
+        let isPeak = true;
+        for (let j = i - radius; j <= i + radius; j++) {
+          if (j !== i && bassEnvelope[j] > value) { isPeak = false; break; }
+        }
+        if (isPeak) candidates.push({ time: i * 0.055 + 0.0275, strength: value });
+      }
+
+      candidates.sort((a, b) => b.strength - a.strength);
+      const selected = [];
+      for (const candidate of candidates) {
+        if (candidate.time < 0.18 || candidate.time > DURATION - 0.18) continue;
+        if (selected.every((item) => Math.abs(item.time - candidate.time) >= 2.15)) {
+          selected.push(candidate);
+          if (selected.length === 3) break;
+        }
+      }
+      beatTimes = selected.map((item) => item.time).sort((a, b) => a - b);
+      return beatTimes;
+    }
+
+    function refreshBeatAnalysis() {
+      beatAnalysisPromise = analyzeProjectBeats().catch(() => {
+        beatTimes = [];
+        return beatTimes;
+      });
+      return beatAnalysisPromise;
+    }
+
+    function getBeatPulse(t) {
+      let pulse = 0;
+      for (const beatTime of beatTimes) {
+        const distance = Math.abs(t - beatTime);
+        if (distance < 0.62) {
+          const strength = Math.exp(-Math.pow(distance / 0.19, 2));
+          pulse = Math.max(pulse, strength);
+        }
+      }
+      return pulse;
+    }
+
+    audioOffsetInput.addEventListener("change", () => {
+      refreshBeatAnalysis();
+    });
 
     function ensureAudioGraph() {
       if (!hasAudioFile) return null;
@@ -1792,10 +1901,7 @@
       if (!AC) throw new Error("Bu brauzer audio dekodlashni qo‘llab-quvvatlamaydi.");
       const decodeContext = new AC();
       try {
-        const response = await fetch(PROJECT_AUDIO_URL);
-        if (!response.ok) throw new Error("Loyiha musiqasi yuklanmadi: Musiqa.mp3 faylini tekshiring.");
-        const bytes = await response.arrayBuffer();
-        const decoded = await decodeContext.decodeAudioData(bytes.slice(0));
+        const decoded = await loadDecodedProjectAudio();
         const offset = Math.max(0, Number(audioOffsetInput.value) || 0);
         const sampleRate = decoded.sampleRate;
         const frameCount = Math.ceil(DURATION * sampleRate);
@@ -1921,9 +2027,10 @@
 
     // Shriftlar yuklanib bo‘lmaguncha animatsiyani boshlamaymiz.
     // Aks holda 3–4 soniyada 55 ta matn/blur sprite qayta qurilib, playback qotib qoladi.
-    Promise.allSettled(
-      FONT_FAMILIES.map((family) => document.fonts.load('italic 700 180px "' + family + '"'))
-    ).then(() => {
+    Promise.allSettled([
+      ...FONT_FAMILIES.map((family) => document.fonts.load('italic 700 180px "' + family + '"')),
+      refreshBeatAnalysis()
+    ]).then(() => {
       rebuildSprites();
       render(0);
       updateHUD(0);
