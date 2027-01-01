@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Dancing+Script:wght@400;500;600;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
   <title>3D Yurak &amp; Ism Video Generator (14s • 1080×1920)</title>
   <style>
     :root {
@@ -529,7 +532,7 @@
     <div class="panel">
       <div class="title-row">
         <h1>3D Yurak &amp; Ism Generator</h1>
-        <p>14 soniyali to‘la hajmli 3D yurak, ikkita yurak urishi, silliq kamera zoom in/out va oxirida egilgan 3D <em>Monotype Corsiva</em> ism animatsiyasi.</p>
+        <p>14 soniyali romantik yurak animatsiyasi, tanlanadigan shriftlar, kamera yaqinlashuvi va egilgan 3D ism animatsiyasi.</p>
       </div>
 
       <div class="field">
@@ -538,6 +541,30 @@
           <span class="hint">Masalan: Ism, Malika, Ali &amp; Laylo</span>
         </label>
         <input id="nameInput" type="text" value="Ism" maxlength="28" placeholder="Ism kiriting..." />
+      </div>
+
+      <div class="field">
+        <label for="fontSelect">Shrift uslubi</label>
+        <select id="fontSelect">
+          <optgroup label="Romantik qo‘lyozma">
+            <option value="Great Vibes" selected>Great Vibes — nafis klassik</option>
+            <option value="Allura">Allura — yengil va nozik</option>
+            <option value="Parisienne">Parisienne — romantik imzo</option>
+            <option value="Dancing Script">Dancing Script — tabiiy qo‘lyozma</option>
+            <option value="Alex Brush">Alex Brush — bezakli kalligrafiya</option>
+          </optgroup>
+          <optgroup label="Elegant serif">
+            <option value="Playfair Display">Playfair Display — hashamatli</option>
+            <option value="Cormorant Garamond">Cormorant Garamond — nafis</option>
+            <option value="Cinzel">Cinzel — klassik va tantanali</option>
+            <option value="Lora">Lora — yumshoq serif</option>
+          </optgroup>
+          <optgroup label="Zamonaviy">
+            <option value="Poppins">Poppins — zamonaviy</option>
+            <option value="Montserrat">Montserrat — geometrik</option>
+          </optgroup>
+        </select>
+        <span class="hint">Tanlangan shrift yurakdagi yozuvlar va yakuniy ismga qo‘llanadi.</span>
       </div>
 
       <div class="row-2">
@@ -630,13 +657,15 @@
     const TOTAL_P = HEART_COUNT + EXTRA_DUST;
     const BOKEH_COUNT = 68;
     const SLICE_COUNT = 54;
-    const FONT_STACK = '"Monotype Corsiva", "Apple Chancery", "Edwardian Script ITC", "Brush Script MT", "Segoe Script", cursive';
+    let FONT_STACK = '"Great Vibes", cursive';
+    let activeFontName = "Great Vibes";
 
     // ======== DOM ========
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d", { alpha: false });
     const nameInput = document.getElementById("nameInput");
     const paletteSelect = document.getElementById("paletteSelect");
+    const fontSelect = document.getElementById("fontSelect");
     const fpsSelect = document.getElementById("fpsSelect");
     const audioInput = document.getElementById("audioInput");
     const audioNameEl = document.getElementById("audioName");
@@ -1680,6 +1709,20 @@
         applyNameTargets();
         render(currentTime);
       }, 110);
+    });
+
+    fontSelect.addEventListener("change", async () => {
+      activeFontName = fontSelect.value;
+      FONT_STACK = '"' + activeFontName + '", cursive';
+      setStatus("Shrift yuklanmoqda: <strong>" + escapeHtml(activeFontName) + "</strong>...");
+      try {
+        await document.fonts.load('italic 700 180px "' + activeFontName + '"');
+        await document.fonts.ready;
+      } catch (_) {}
+      rebuildSprites();
+      buildCurvedNameAssets();
+      render(currentTime);
+      setStatus("Tanlangan shrift: <strong>" + escapeHtml(activeFontName) + "</strong>.");
     });
 
     paletteSelect.addEventListener("change", () => {
