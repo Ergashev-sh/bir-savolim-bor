@@ -1446,9 +1446,9 @@
             const m = easeInOutCubic(clamp((t - st) / (en - st), 0, 1));
             const arc = Math.sin(m * Math.PI) * (90 + p.delay * 140);
             const aAngle = m * Math.PI * 1.2 * p.swirlDir;
-            x = lerp(p.hx * beat, p.nx, m) + Math.cos(aAngle) * arc * 0.35;
-            y = lerp(p.hy * beat, p.ny, m) + Math.sin(m * Math.PI) * (-55 + p.delay * 110);
-            z = lerp(p.hz * beat, p.nz, m) + Math.sin(aAngle) * arc * 0.55;
+            x = lerp(p.hx, p.nx, m) + Math.cos(aAngle) * arc * 0.35;
+            y = lerp(p.hy, p.ny, m) + Math.sin(m * Math.PI) * (-55 + p.delay * 110);
+            z = lerp(p.hz, p.nz, m) + Math.sin(aAngle) * arc * 0.55;
             const settle = smoothstep(10.5, 11.45, t);
             alpha = lerp(1.0, p.isTextStamp ? 0.0 : (p.isSpark ? 0.85 : 0.46), settle);
           } else {
@@ -1615,6 +1615,7 @@
       const end = Math.min(audio.length, start + Math.ceil(DURATION * sampleRate));
       const windowSize = Math.max(1, Math.floor(sampleRate * 0.055));
       const cutoff = 1 - Math.exp(-2 * Math.PI * 145 / sampleRate);
+      const channelData = Array.from({ length: audio.numberOfChannels }, (_, ch) => audio.getChannelData(ch));
       const bassEnvelope = [];
       let low = 0;
       let windowEnergy = 0;
@@ -1623,7 +1624,7 @@
       for (let i = start; i < end; i++) {
         let mono = 0;
         for (let ch = 0; ch < audio.numberOfChannels; ch++) {
-          mono += audio.getChannelData(ch)[i] / audio.numberOfChannels;
+          mono += channelData[ch][i] / audio.numberOfChannels;
         }
         low += cutoff * (mono - low);
         windowEnergy += low * low;
@@ -1945,6 +1946,7 @@
         const media = await import("https://cdn.jsdelivr.net/npm/mediabunny@latest/+esm");
         const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, Quality } = media;
         const audioBuffer = await buildExportAudioBuffer();
+        if (beatAnalysisPromise) await beatAnalysisPromise;
         if (exportCancelled) throw new Error("Eksport bekor qilindi.");
 
         const output = new Output({
