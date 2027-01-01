@@ -1186,11 +1186,13 @@
         pitch = lerp(0.04, -0.035, u);
       } else if (t < 5.3) {
         const u = easeInOutCubic((t - 4.35) / 0.95);
-        zoom = lerp(5.0, 4.85, u);
-        focusX = FIRST_NAME_FOCUS.x;
-        focusY = FIRST_NAME_FOCUS.y;
+        // Hold qotib qolmasin: juda sekin 1.5% push-in.
+        const drift = smoothstep(0, 1, (t - 4.35) / 0.95);
+        zoom = lerp(5.0, 4.85, u) * (1 + 0.015 * drift);
+        focusX = FIRST_NAME_FOCUS.x + Math.sin(drift * Math.PI * 0.5) * 1.8;
+        focusY = FIRST_NAME_FOCUS.y - Math.sin(drift * Math.PI * 0.5) * 1.2;
         focusZ = FIRST_NAME_FOCUS.z;
-        yaw = lerp(-0.12, 0.02, u);
+        yaw = lerp(-0.12, 0.02, u) + Math.sin(drift * Math.PI) * 0.006;
         pitch = lerp(-0.035, 0.015, u);
       } else if (t < 8.05) {
         // Kamera uzoqlashmaydi: yurak sirtiga yaqin masofani saqlab,
@@ -1205,11 +1207,13 @@
         pitch = lerp(0.015, -0.025, u) + arc * 0.035;
       } else if (t < 9.55) {
         const u = easeInOutCubic((t - 8.05) / 1.5);
-        zoom = lerp(4.65, 5.0, u);
-        focusX = SECOND_NAME_FOCUS.x;
-        focusY = SECOND_NAME_FOCUS.y;
+        // Ikkinchi yozuvda ham nozik slow push-in davom etadi.
+        const drift = smoothstep(0, 1, (t - 8.05) / 1.5);
+        zoom = lerp(4.65, 5.0, u) * (1 + 0.018 * drift);
+        focusX = SECOND_NAME_FOCUS.x + Math.sin(drift * Math.PI * 0.5) * 1.6;
+        focusY = SECOND_NAME_FOCUS.y - Math.sin(drift * Math.PI * 0.5) * 1.1;
         focusZ = SECOND_NAME_FOCUS.z;
-        yaw = lerp(-0.10, 0.02, u);
+        yaw = lerp(-0.10, 0.02, u) + Math.sin(drift * Math.PI) * 0.006;
         pitch = lerp(-0.025, 0.015, u);
       } else if (t < 10.35) {
         const u = easeInOutCubic((t - 9.55) / 0.8);
@@ -1355,10 +1359,14 @@
     }
 
     // ======== MAIN RENDER FRAME ========
+    let transitionBlurStrength = 0;
     function render(t) {
       const pal = PALETTES[activePaletteKey];
       const beat = 1.0;
       const cam = getCamera(t);
+      // 5.3–8.05s oralig‘idagi kamera orbitida yo‘nalishli, qisqa motion blur.
+      const transitionU = clamp((t - 5.3) / 2.75, 0, 1);
+      transitionBlurStrength = Math.pow(Math.sin(transitionU * Math.PI), 1.35) * 0.82;
 
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
@@ -1540,11 +1548,28 @@
         const th = Math.max(12, s * 0.88);
         const tw = th * aspect;
         const pad = isBlurred ? 9 : 0;
-        ctx.drawImage(spr, p.px - (tw + pad * 2) * 0.5, p.py - (th + pad * 2) * 0.5, tw + pad * 2, th + pad * 2);
+        const dw = tw + pad * 2, dh = th + pad * 2;
+        const dx = p.px - dw * 0.5, dy = p.py - dh * 0.5;
+        if (transitionBlurStrength > 0.025) {
+          // Harakat yo‘nalishi bo‘ylab ikki yengil iz; markaziy yozuv o‘qiladigan qoladi.
+          const trail = transitionBlurStrength * (0.8 + Math.min(1, p.focusBlur / 7) * 0.7);
+          ctx.globalAlpha *= 0.13 * trail;
+          ctx.drawImage(spr, dx - 5.5 * trail, dy + 2.2 * trail, dw, dh);
+          ctx.drawImage(spr, dx - 2.8 * trail, dy + 1.1 * trail, dw, dh);
+          ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
+        }
+        ctx.drawImage(spr, dx, dy, dw, dh);
         return;
       }
 
       const spr = p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx];
+      if (transitionBlurStrength > 0.025) {
+        const trail = transitionBlurStrength * 0.72;
+        ctx.globalAlpha *= 0.12 * trail;
+        ctx.drawImage(spr, p.px - s - 5.5 * trail, p.py - s + 2.2 * trail, s * 2, s * 2);
+        ctx.drawImage(spr, p.px - s - 2.8 * trail, p.py - s + 1.1 * trail, s * 2, s * 2);
+        ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
+      }
       ctx.drawImage(spr, p.px - s, p.py - s, s * 2, s * 2);
     }
 
