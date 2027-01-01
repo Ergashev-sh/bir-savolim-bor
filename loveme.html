@@ -527,7 +527,8 @@
           </button>
           <button class="btn" id="btnResetHotspots" style="font-size:11px;padding:7px 9px;" title="Standart nuqtalar">↺</button>
         </div>
-        <div class="hint-tiny">Yoqilganda chap rasmda <b>1-LAB, 2-KO'Z, 3-NUR, 4-SOCH</b> nuqtalarini sichqoncha bilan kerakli joyga sudrab qo'ying.</div>
+        <button class="btn" id="btnCopyPartnerCoords" type="button" style="font-size:11px;padding:7px 9px;margin-top:7px;">Copy PARTNER coords</button>
+        <div class="hint-tiny">Nuqtalarni rasmda sudrab joylashtiring. PARTNER koordinatasini nusxalash mumkin.</div>
       </section>
 
       <!-- 2. TEXT & LAYOUT -->
@@ -1337,28 +1338,14 @@
     const fontStack = `'Inter', 'Nirmala UI', 'Malgun Gothic', 'Yu Gothic UI', 'Leelawadee UI', 'Segoe UI', Arial, sans-serif`;
     const serifStack = `'Playfair Display', 'Cormorant Garamond', Georgia, serif`;
     const customHero = (state.heroPhrase || 'I love you').trim();
-    const glyphSegmenter = typeof Intl !== 'undefined' && Intl.Segmenter
-      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
-    const splitGlyphs = (value) => glyphSegmenter
-      ? Array.from(glyphSegmenter.segment(value), (part) => part.segment) : Array.from(value);
-    const sampleLuminance = (px, py) => {
-      const ix = clamp(Math.round(px), 0, W - 1), iy = clamp(Math.round(py), 0, H - 1);
-      return gD[(iy * W + ix) * 4] / 255;
-    };
-    const drawLuminanceGlyphRun = (targetCtx, text, x, y, baseAlpha = 1) => {
-      const glyphs = splitGlyphs(text);
-      const widths = glyphs.map((glyph) => targetCtx.measureText(glyph).width);
-      let cursorX = x;
-      for (let i = 0; i < glyphs.length; i++) {
-        const width = widths[i], lum = sampleLuminance(cursorX + width * 0.5, y);
-        const value = Math.round(13 + Math.pow(lum, 1.12) * 242);
-        targetCtx.save();
-        targetCtx.globalAlpha = baseAlpha * (0.12 + lum * 0.88);
-        targetCtx.fillStyle = `rgb(${value},${value},${value})`;
-        targetCtx.fillText(glyphs[i], cursorX, y);
-        targetCtx.restore();
-        cursorX += width;
-      }
+    // Preserve shaping/ligatures: draw complete phrases into a white alpha mask.
+    // The grayscale portrait is composited only inside these glyph pixels later.
+    const drawPhraseMask = (targetCtx, text, x, y, alpha = 1) => {
+      targetCtx.save();
+      targetCtx.globalAlpha = alpha;
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.fillText(text, x, y);
+      targetCtx.restore();
     };
 
     let totalWords = 0;
@@ -1384,7 +1371,7 @@
         const wText = mCtx.measureText(txt).width;
         wordRegions.push({ x, y, w: wText, h: baseFontSize, text: txt, lang: entry.lang, color: entry.color });
 
-        drawLuminanceGlyphRun(mCtx, txt, x, y, 1);
+        drawPhraseMask(mCtx, txt, x, y, 1);
 
         cmCtx.fillStyle = entry.color;
         cmCtx.globalAlpha = 0.72 + rng() * 0.28;
@@ -1409,7 +1396,7 @@
         const entry = LANG_PHRASES[Math.floor(rng() * LANG_PHRASES.length)];
         const tw = mCtx.measureText(entry.text).width;
         wordRegions.push({ x, y, w: tw, h: fs, text: entry.text, lang: entry.lang, color: entry.color });
-        drawLuminanceGlyphRun(mCtx, entry.text, x, y, 0.72);
+        drawPhraseMask(mCtx, entry.text, x, y, 0.72);
         cmCtx.fillStyle = entry.color;
         cmCtx.globalAlpha = 0.36;
         cmCtx.fillText(entry.text, x, y);
@@ -1441,8 +1428,12 @@
       mCtx.globalCompositeOperation = 'source-over';
       mCtx.font = `600 ${best.h.toFixed(1)}px ${fontStack}`;
       best.text = phrase.text; best.lang = phrase.lang; best.color = phrase.color;
+      const previousWidth = best.w;
       best.w = mCtx.measureText(phrase.text).width;
-      drawLuminanceGlyphRun(mCtx, phrase.text, best.x, best.y, 1);
+      const widthDelta = best.w - previousWidth;
+      const sameRow = wordRegions.filter((region) => Math.abs(region.y - best.y) < 0.5 && region.x > best.x);
+      for (const region of sameRow) region.x += widthDelta + MOSAIC_WORD_GAP;
+      drawPhraseMask(mCtx, phrase.text, best.x, best.y, 1);
       mCtx.restore();
       cmCtx.save();
       cmCtx.globalCompositeOperation = 'destination-out';
@@ -1452,6 +1443,19 @@
       cmCtx.fillStyle = phrase.color; cmCtx.globalAlpha = 0.92;
       cmCtx.fillText(phrase.text, best.x, best.y);
       cmCtx.restore();
+      // Repaint the shifted neighbours so longer phrases cannot overlap them.
+      const rowTop = best.y - best.h * 0.8, rowHeight = best.h * 1.65;
+      const clearX = best.x + best.w + 2;
+      mCtx.clearRect(clearX, rowTop, W - clearX, rowHeight);
+      cmCtx.clearRect(clearX, rowTop, W - clearX, rowHeight);
+      for (const region of sameRow) {
+        mCtx.font = `600 ${region.h.toFixed(1)}px ${fontStack}`;
+        drawPhraseMask(mCtx, region.text, region.x, region.y, 1);
+        cmCtx.font = `600 ${region.h.toFixed(1)}px ${fontStack}`;
+        cmCtx.fillStyle = region.color; cmCtx.globalAlpha = 0.82;
+        cmCtx.fillText(region.text, region.x, region.y);
+      }
+      cmCtx.globalAlpha = 1;
     });
     // Freeze the generated phrase count once per bake. Camera zoom/culling never changes it.
     const generatedWordCount = totalWords;
@@ -1923,6 +1927,24 @@
       ctx.restore();
 
       // Close-up stays typography-only: no chromatic ring or flare over glyphs.
+
+      // Force the active phrase to white above the luminance mask, even on dark hair.
+      if (activeWord && hs.mix > 0.25) {
+        ctx.save();
+        const activeX = W * 0.5 + (activeWord.x + activeWord.w * 0.5 - cam.cx * W) * cam.zoom;
+        const activeY = H * 0.5 + (activeWord.y - cam.cy * H) * cam.zoom;
+        ctx.font = `600 ${Math.max(13, activeWord.h * cam.zoom)}px ${baked.fontStack}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#000000'; ctx.shadowBlur = 5;
+        ctx.fillText(activeWord.text, activeX, activeY);
+        const underlineW = Math.min(W * 0.42, ctx.measureText(activeWord.text).width);
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = Math.max(1.5, cam.zoom * 0.22);
+        ctx.beginPath();
+        ctx.moveTo(activeX - underlineW * 0.5, activeY + activeWord.h * cam.zoom * 0.62);
+        ctx.lineTo(activeX + underlineW * 0.5, activeY + activeWord.h * cam.zoom * 0.62);
+        ctx.stroke(); ctx.restore();
+      }
 
       // Elegant macOS-style vector cursor + circular halo ring
       ctx.save();
@@ -2808,6 +2830,17 @@
   }
 
   let dragPinIdx = -1;
+  $('btnCopyPartnerCoords')?.addEventListener('click', async () => {
+    const point = state.hotspots[2];
+    const coords = `[ ${point.x.toFixed(4)}, ${point.y.toFixed(4)} ]`;
+    try {
+      await navigator.clipboard.writeText(coords);
+      setStatus(`PARTNER coords copied: ${coords}`, 'success');
+    } catch {
+      setStatus(`PARTNER coords: ${coords}`, 'info');
+    }
+  });
+
   hotspotOverlay.addEventListener('pointerdown', (e) => {
     const pin = e.target.closest('.hotspot-pin');
     if (!pin || !state.editingHotspots) return;
