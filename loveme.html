@@ -1988,7 +1988,7 @@
         // Double-pass HDR glow for rich luminous cinema neon without muddy haze!
         if (item.hero) {
           ctx.shadowColor = 'rgba(255, 190, 96, 0.78)';
-          ctx.shadowBlur = clamp(fs * 0.30 * state.bloom * (1 + beat * 0.28), 6, 48);
+          ctx.shadowBlur = clamp(fs * 0.30 * state.bloom * macroFxScale * (1 + beat * 0.20), 4, 38);
           ctx.fillStyle = '#fff3d4';
           ctx.fillText(item.text, sx, sy);
           ctx.shadowBlur = 0;
@@ -1998,7 +1998,7 @@
           ctx.globalAlpha = cam.vectorHeroAlpha;
         } else {
           ctx.shadowColor = item.glow;
-          ctx.shadowBlur = clamp(fs * 0.22 * state.bloom, 2, 26);
+          ctx.shadowBlur = clamp(fs * 0.16 * state.bloom * macroFxScale, 1, 20);
           ctx.fillStyle = item.color;
           ctx.fillText(item.text, sx, sy);
         }
