@@ -770,31 +770,31 @@
     original: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 104, 152], core: [255, 210, 224], glow: 'rgba(255, 78, 132, 0.72)',  badgeLang: 'HINDI' },
       { key: 'EYE',   uz: "KO'Z", tint: [224, 62, 108],  core: [255, 198, 214], glow: 'rgba(235, 58, 112, 0.78)',  badgeLang: 'FRENCH' },
-      { key: 'PARTNER',  uz: 'PARTNER',  tint: [255, 196, 98],  core: [255, 248, 220], glow: 'rgba(255, 198, 92, 0.92)',  badgeLang: 'BENGALI' },
+      { key: 'COLLAR',  uz: 'COLLAR',  tint: [255, 196, 98],  core: [255, 248, 220], glow: 'rgba(255, 198, 92, 0.92)',  badgeLang: 'BENGALI' },
       { key: 'HAIR',  uz: 'SOCH', tint: [204, 126, 255], core: [242, 220, 255], glow: 'rgba(196, 112, 255, 0.75)', badgeLang: 'KOREAN' },
     ],
     bordo: [
       { key: 'LIPS',  uz: 'LAB',  tint: [225, 42, 86],   core: [255, 200, 216], glow: 'rgba(220, 38, 86, 0.80)',   badgeLang: 'UZBEK' },
       { key: 'EYE',   uz: "KO'Z", tint: [255, 92, 138],  core: [255, 224, 232], glow: 'rgba(255, 86, 136, 0.78)',  badgeLang: 'FRENCH' },
-      { key: 'PARTNER',  uz: 'JUFT',  tint: [245, 202, 146], core: [255, 248, 232], glow: 'rgba(245, 200, 140, 0.88)', badgeLang: 'TURKISH' },
+      { key: 'COLLAR',  uz: 'JUFT',  tint: [245, 202, 146], core: [255, 248, 232], glow: 'rgba(245, 200, 140, 0.88)', badgeLang: 'TURKISH' },
       { key: 'HAIR',  uz: 'SOCH', tint: [188, 66, 116],  core: [252, 210, 226], glow: 'rgba(190, 62, 115, 0.76)',  badgeLang: 'ITALIAN' },
     ],
     golden: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 152, 92],  core: [255, 238, 210], glow: 'rgba(255, 148, 84, 0.80)',  badgeLang: 'SPANISH' },
       { key: 'EYE',   uz: "KO'Z", tint: [255, 198, 96],  core: [255, 248, 220], glow: 'rgba(255, 196, 86, 0.86)',  badgeLang: 'UZBEK' },
-      { key: 'PARTNER',  uz: 'JUFT',  tint: [255, 226, 138], core: [255, 253, 240], glow: 'rgba(255, 224, 128, 0.94)', badgeLang: 'ARABIC' },
+      { key: 'COLLAR',  uz: 'JUFT',  tint: [255, 226, 138], core: [255, 253, 240], glow: 'rgba(255, 224, 128, 0.94)', badgeLang: 'ARABIC' },
       { key: 'HAIR',  uz: 'SOCH', tint: [232, 136, 116], core: [255, 226, 216], glow: 'rgba(232, 130, 110, 0.76)', badgeLang: 'PERSIAN' },
     ],
     neon: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 72, 168],  core: [255, 220, 242], glow: 'rgba(255, 72, 168, 0.84)',  badgeLang: 'JAPANESE' },
       { key: 'EYE',   uz: "KO'Z", tint: [78, 226, 255],  core: [220, 250, 255], glow: 'rgba(72, 220, 255, 0.82)',  badgeLang: 'KOREAN' },
-      { key: 'PARTNER',  uz: 'JUFT',  tint: [176, 110, 255], core: [236, 222, 255], glow: 'rgba(176, 108, 255, 0.88)', badgeLang: 'UZBEK' },
+      { key: 'COLLAR',  uz: 'JUFT',  tint: [176, 110, 255], core: [236, 222, 255], glow: 'rgba(176, 108, 255, 0.88)', badgeLang: 'UZBEK' },
       { key: 'HAIR',  uz: 'SOCH', tint: [110, 255, 206], core: [226, 255, 244], glow: 'rgba(102, 255, 202, 0.78)', badgeLang: 'ENGLISH' },
     ],
     truecolor: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 255, 255], core: [255, 245, 248], glow: 'rgba(255, 160, 185, 0.65)', badgeLang: 'UZBEK' },
       { key: 'EYE',   uz: "KO'Z", tint: [255, 255, 255], core: [255, 250, 240], glow: 'rgba(255, 210, 170, 0.65)', badgeLang: 'FRENCH' },
-      { key: 'PARTNER',  uz: 'JUFT',  tint: [255, 232, 175], core: [255, 252, 238], glow: 'rgba(255, 220, 130, 0.85)', badgeLang: 'HINDI' },
+      { key: 'COLLAR',  uz: 'JUFT',  tint: [255, 232, 175], core: [255, 252, 238], glow: 'rgba(255, 220, 130, 0.85)', badgeLang: 'HINDI' },
       { key: 'HAIR',  uz: 'SOCH', tint: [255, 255, 255], core: [244, 238, 255], glow: 'rgba(205, 175, 255, 0.65)', badgeLang: 'KOREAN' },
     ],
   };
@@ -1369,7 +1369,7 @@
         }
         const txt = entry.text;
         const wText = mCtx.measureText(txt).width;
-        wordRegions.push({ x, y, w: wText, h: baseFontSize, text: txt, lang: entry.lang, color: entry.color });
+        wordRegions.push({ x, y, w: wText, h: baseFontSize, font: mCtx.font, text: txt, lang: entry.lang, color: entry.color });
 
         drawPhraseMask(mCtx, txt, x, y, 1);
 
@@ -1395,7 +1395,7 @@
       while (x < W - 20) {
         const entry = LANG_PHRASES[Math.floor(rng() * LANG_PHRASES.length)];
         const tw = mCtx.measureText(entry.text).width;
-        wordRegions.push({ x, y, w: tw, h: fs, text: entry.text, lang: entry.lang, color: entry.color });
+        wordRegions.push({ x, y, w: tw, h: fs, font: mCtx.font, text: entry.text, lang: entry.lang, color: entry.color });
         drawPhraseMask(mCtx, entry.text, x, y, 0.72);
         cmCtx.fillStyle = entry.color;
         cmCtx.globalAlpha = 0.36;
@@ -1421,39 +1421,26 @@
       if (!best || !phrase) return;
       claimedRegions.add(best);
       hotspotTokenRegions[index] = best;
-      const oldWidth = best.w;
-      mCtx.save();
-      mCtx.globalCompositeOperation = 'destination-out';
-      mCtx.fillRect(best.x - 2, best.y - best.h * 0.72, oldWidth + 4, best.h * 1.45);
-      mCtx.globalCompositeOperation = 'source-over';
-      mCtx.font = `600 ${best.h.toFixed(1)}px ${fontStack}`;
       best.text = phrase.text; best.lang = phrase.lang; best.color = phrase.color;
-      const previousWidth = best.w;
-      best.w = mCtx.measureText(phrase.text).width;
-      const widthDelta = best.w - previousWidth;
-      const sameRow = wordRegions.filter((region) => Math.abs(region.y - best.y) < 0.5 && region.x > best.x);
-      for (const region of sameRow) region.x += widthDelta + MOSAIC_WORD_GAP;
-      drawPhraseMask(mCtx, phrase.text, best.x, best.y, 1);
-      mCtx.restore();
-      cmCtx.save();
-      cmCtx.globalCompositeOperation = 'destination-out';
-      cmCtx.fillRect(best.x - 2, best.y - best.h * 0.72, oldWidth + 4, best.h * 1.45);
-      cmCtx.globalCompositeOperation = 'source-over';
-      cmCtx.font = `600 ${best.h.toFixed(1)}px ${fontStack}`;
-      cmCtx.fillStyle = phrase.color; cmCtx.globalAlpha = 0.92;
-      cmCtx.fillText(phrase.text, best.x, best.y);
-      cmCtx.restore();
-      // Repaint the shifted neighbours so longer phrases cannot overlap them.
-      const rowTop = best.y - best.h * 0.8, rowHeight = best.h * 1.65;
-      const clearX = best.x + best.w + 2;
-      mCtx.clearRect(clearX, rowTop, W - clearX, rowHeight);
-      cmCtx.clearRect(clearX, rowTop, W - clearX, rowHeight);
+      best.font = `600 ${best.h.toFixed(1)}px ${fontStack}`;
+      const sameRow = wordRegions.filter((region) => Math.abs(region.y - best.y) < 0.5).sort((a, b) => a.x - b.x);
+      // Re-typeset the complete row left-to-right with each region's actual font.
+      const rowStart = sameRow[0]?.x ?? best.x;
+      const rowHeight = Math.max(...sameRow.map((r) => r.h));
+      const rowTop = best.y - rowHeight * 0.82, rowBottom = best.y + rowHeight * 0.83;
+      const clearLeft = Math.max(0, rowStart - 3);
+      mCtx.clearRect(clearLeft, rowTop, W - clearLeft, rowBottom - rowTop);
+      cmCtx.clearRect(clearLeft, rowTop, W - clearLeft, rowBottom - rowTop);
+      let cursorX = rowStart;
       for (const region of sameRow) {
-        mCtx.font = `600 ${region.h.toFixed(1)}px ${fontStack}`;
-        drawPhraseMask(mCtx, region.text, region.x, region.y, 1);
-        cmCtx.font = `600 ${region.h.toFixed(1)}px ${fontStack}`;
-        cmCtx.fillStyle = region.color; cmCtx.globalAlpha = 0.82;
+        mCtx.font = region.font || `600 ${region.h.toFixed(1)}px ${fontStack}`;
+        cmCtx.font = region.font || `600 ${region.h.toFixed(1)}px ${fontStack}`;
+        region.w = mCtx.measureText(region.text).width;
+        region.x = cursorX;
+        drawPhraseMask(mCtx, region.text, region.x, region.y, region === best ? 1 : 0.72);
+        cmCtx.fillStyle = region.color; cmCtx.globalAlpha = region === best ? 0.92 : 0.82;
         cmCtx.fillText(region.text, region.x, region.y);
+        cursorX += region.w + MOSAIC_WORD_GAP;
       }
       cmCtx.globalAlpha = 1;
     });
@@ -1700,7 +1687,7 @@
 
     if (mt < 15.65) {
       // Phase 3: Cursor Spotlight Color Tour
-      const names = ['LIPS', 'EYE', 'PARTNER', 'HAIR'];
+      const names = ['LIPS', 'EYE', 'COLLAR', 'HAIR'];
       const uzNames = ['LAB', "KO'Z", 'NUR', 'SOCH'];
       const activeName = state.captionLang === 'uz'
         ? (uzNames[hotspot.activeIdx] || 'NUR')
@@ -1712,7 +1699,7 @@
       return {
         zoom: hotspot.zoom, cx, cy,
         phase: activeName,
-        phaseFull: 'CURSOR · colour + shine',
+        phaseFull: 'CURSOR · collar + shine',
         vectorHeroAlpha: 0,
         colorMosaicAlpha: 0,
         colMaskAlpha: 0,
@@ -2087,7 +2074,7 @@
         bloomACtx.translate(bw * 0.5, bh * 0.5);
         bloomACtx.scale(cam.zoom, cam.zoom);
         bloomACtx.translate(-cam.cx * bw, -cam.cy * bh);
-        bloomACtx.drawImage(baked.hiC, 0, 0, bw, bh);
+        bloomACtx.drawImage(baked.bwC, 0, 0, bw, bh);
         bloomACtx.restore();
       }
       bloomBCtx.clearRect(0, 0, bloomB.width, bloomB.height);
@@ -2098,6 +2085,20 @@
       ctx.globalAlpha = clamp(0.12 * state.bloom * macroFxScale * (1 + beat * 0.22), 0, 0.28);
       ctx.drawImage(bloomB, 0, 0, W, H);
       ctx.restore();
+    }
+
+    // Soft radial dissolve hides the rectangular source-canvas edge during macro zoom transitions.
+    const macroEdgeFade = Math.max(
+      (1 - smoothstep(0.55, 2.25, mt)) * smoothstep(0.05, 0.55, mt),
+      smoothstep(19.35, 20.55, mt) * (1 - smoothstep(21.25, 21.95, mt))
+    );
+    if (macroEdgeFade > 0.004) {
+      const edge = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.22, W * 0.5, H * 0.5, Math.max(W, H) * 0.66);
+      edge.addColorStop(0, 'rgba(0,0,0,0)');
+      edge.addColorStop(0.58, `rgba(0,0,0,${0.18 * macroEdgeFade})`);
+      edge.addColorStop(0.82, `rgba(0,0,0,${0.78 * macroEdgeFade})`);
+      edge.addColorStop(1, `rgba(0,0,0,${macroEdgeFade})`);
+      ctx.save(); ctx.fillStyle = edge; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
 
     // 7. CINEMA VIGNETTE + SUBTLE FILM GRAIN (kills H.264 banding!)
@@ -2166,7 +2167,7 @@
     // -----------------------------------------------------------------------
     const chLabels = state.captionLang === 'uz'
       ? ["SO'Z", 'PORTRET', 'LAB', "KO'Z", 'NUR', 'SOCH', "SO'Z"]
-      : ['WORD', 'PORTRAIT', 'LIPS', 'EYE', 'PARTNER', 'HAIR', 'WORD'];
+      : ['WORD', 'PORTRAIT', 'LIPS', 'EYE', 'COLLAR', 'HAIR', 'WORD'];
     const activeChap = mt < 3.6 ? 0 : mt < 6.4 ? 1 : mt < 8.6 ? 2 : mt < 10.9 ? 3 : mt < 13.3 ? 4 : mt < 15.6 ? 5 : mt < 18.8 ? 1 : 6;
 
     ctx.save();
@@ -2392,7 +2393,7 @@
       { start: 0.0,  end: 0.01, tokens: [{ c: '#ff7b72', s: 'const ' }, { c: '#f0f6fc', s: 'words ' }, { c: '#79c0ff', s: '= ' }, { c: '#d2a8ff', s: 'loveIn' }, { c: '#f0f6fc', s: '(' }, { c: '#79c0ff', s: String(LANGUAGE_COUNT) }, { c: '#f0f6fc', s: ') ' }, { c: '#6e7681', s: '// languages' }] },
       { start: 0.4,  end: 2.2,  tokens: [{ c: '#79c0ff', s: 'camera' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'zoomOut' }, { c: '#f0f6fc', s: '(' }, { c: '#a5d6ff', s: `'${safeHero}'` }, { c: '#f0f6fc', s: ')' }] },
       { start: 2.3,  end: 4.1,  tokens: [{ c: '#79c0ff', s: 'words' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'become' }, { c: '#f0f6fc', s: '(myPhoto).' }, { c: '#ff7b72', s: 'blackAndWhite' }, { c: '#f0f6fc', s: '()' }] },
-      { start: 5.9,  end: 7.4,  tokens: [{ c: '#79c0ff', s: 'cursor' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'visit' }, { c: '#f0f6fc', s: '(lips, eye, partner, hair)' }] },
+      { start: 5.9,  end: 7.4,  tokens: [{ c: '#79c0ff', s: 'cursor' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'visit' }, { c: '#f0f6fc', s: '(lips, eye, collar, hair)' }] },
       { start: 7.5,  end: 9.2,  tokens: [{ c: '#79c0ff', s: 'spot' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'color' }, { c: '#f0f6fc', s: '().' }, { c: '#d2a8ff', s: 'shine' }, { c: '#f0f6fc', s: '().' }, { c: '#d2a8ff', s: 'float' }, { c: '#f0f6fc', s: '()' }] },
       { start: 17.5, end: 19.6, tokens: [{ c: '#79c0ff', s: 'camera' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'zoomIn' }, { c: '#f0f6fc', s: '(' }, { c: '#a5d6ff', s: `'${safeHero}'` }, { c: '#f0f6fc', s: ') ' }, { c: '#6e7681', s: '// loop' }] },
     ];
@@ -2835,9 +2836,9 @@
     const coords = `[ ${point.x.toFixed(4)}, ${point.y.toFixed(4)} ]`;
     try {
       await navigator.clipboard.writeText(coords);
-      setStatus(`PARTNER coords copied: ${coords}`, 'success');
+      setStatus(`COLLAR coords copied: ${coords}`, 'success');
     } catch {
-      setStatus(`PARTNER coords: ${coords}`, 'info');
+      setStatus(`COLLAR coords: ${coords}`, 'info');
     }
   });
 
