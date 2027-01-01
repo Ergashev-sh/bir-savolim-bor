@@ -1457,7 +1457,9 @@
             y = lerp(p.hy, p.ny, m) + Math.sin(m * Math.PI) * (-55 + p.delay * 110);
             z = lerp(p.hz, p.nz, m) + Math.sin(aAngle) * arc * 0.55;
             const settle = smoothstep(10.5, 11.45, t);
-            alpha = lerp(1.0, p.isTextStamp ? 0.0 : (p.isSpark ? 0.85 : 0.46), settle);
+            // Yurakdagi matnli zarrachalar katta ismning mozaikasini tashkil qiladi:
+            // manzilga yetgach ham ko‘rinib turadi; faqat dekorativ zarrachalar xiralashadi.
+            alpha = p.isTextStamp ? 1.0 : lerp(1.0, p.isSpark ? 0.85 : 0.46, settle);
           } else {
             const edgeBias = clamp(Math.abs(p.nx) / 420, 0, 1);
             const dStart = 12.55 + (1 - edgeBias) * 0.32 + p.delay * 0.14;
@@ -1529,7 +1531,7 @@
           drawParticle(p, morphTGlobal, dispTGlobal);
           iCursor++;
         }
-        drawCurvedExtrudedName(t, cam, nameRevealAlpha);
+        // Katta tayyor yozuv ustidan yopishtirilmaydi: ism faqat yurakdagi text-stamplardan yig‘iladi.
       }
 
       ctx.globalCompositeOperation = "lighter";
@@ -1561,7 +1563,7 @@
 
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
 
-      if (p.isHeart && morphT < 0.72 && dispT < 0.05) {
+      if (p.isTextStamp && dispT < 0.05) {
         const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
         const spriteIndex = fontOffset + p.colorIdx;
         const isBlurred = p.focusBlur > 1.5;
