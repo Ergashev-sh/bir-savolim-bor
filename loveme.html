@@ -473,7 +473,7 @@
       <div id="hotspotOverlay">
         <div class="hotspot-pin" data-idx="0" style="background:rgba(255,95,150,0.88)">1<span>LAB</span></div>
         <div class="hotspot-pin" data-idx="1" style="background:rgba(225,70,130,0.88)">2<span>KO'Z</span></div>
-        <div class="hotspot-pin" data-idx="2" style="background:rgba(255,190,85,0.92);color:#261202">3<span>NUR</span></div>
+        <div class="hotspot-pin" data-idx="2" style="background:rgba(255,190,85,0.92);color:#261202">3<span>YOQA</span></div>
         <div class="hotspot-pin" data-idx="3" style="background:rgba(190,115,255,0.9)">4<span>SOCH</span></div>
       </div>
     </div>
@@ -557,7 +557,7 @@
         </div>
         <div>
           <label class="field-label">POV qator 1 (oq karta)</label>
-          <input type="text" id="povLine1" value='POV: I wrote "I love you" 7,000 times...' maxlength="64" />
+          <input type="text" id="povLine1" value='POV: I wrote "I love you"...' maxlength="64" />
         </div>
         <div>
           <label class="field-label">POV qator 2</label>
@@ -603,11 +603,11 @@
           </div>
         </div>
         <div>
-          <label class="field-label">Yozuv zichligi (so'zlar soni)</label>
+          <label class="field-label">Yozuv zichligi (haqiqiy so‘zlar soni avtomatik sanaladi)</label>
           <select id="densitySelect">
-            <option value="normal">Oddiy (~4,500 so'z · tez)</option>
-            <option value="high" selected>Yuqori (~7,000 so'z · video kabi)</option>
-            <option value="ultra">Ultra HDR (~9,800 so'z · max aniqlik)</option>
+            <option value="normal">Oddiy · tez</option>
+            <option value="high" selected>Yuqori · video kabi</option>
+            <option value="ultra">Ultra HDR · maksimal aniqlik</option>
           </select>
         </div>
       </section>
@@ -699,7 +699,7 @@
   'use strict';
 
   // =========================================================================
-  // 1. 52 VERIFIED LANGUAGES ("I love you" / Multilingual Love Dictionary)
+  // 1. Multilingual love dictionary; LANGUAGE_COUNT is derived from this array.
   // =========================================================================
   const LANG_PHRASES = [
     { lang: 'UZBEK',      text: 'Men seni sevaman',        color: '#ffb7d5' },
@@ -715,7 +715,7 @@
     { lang: 'CHINESE',    text: '我爱你',                    color: '#ffd485' },
     { lang: 'ARABIC',     text: 'أحبك',                    color: '#ffaf87' },
     { lang: 'PERSIAN',    text: 'دوستت دارم',              color: '#ffa5ba' },
-    { lang: 'HINDI',      text: 'मैं तुमसे प्यार करती हूँ',  color: '#ff94b8' },
+    { lang: 'HINDI',      text: 'मुझे तुमसे प्यार है',  color: '#ff94b8' },
     { lang: 'BENGALI',    text: 'আমি তোমায় ভালোবাসি',      color: '#ffe28f' },
     { lang: 'GUJARATI',   text: 'હું તને પ્રેમ કરું છું',    color: '#ffcf91' },
     { lang: 'TELUGU',     text: 'నేను నిన్ను ప్రేమిస్తున్నాను', color: '#ffd98e' },
@@ -756,6 +756,12 @@
     { lang: 'HAWAIIAN',   text: 'Aloha au iā ʻoe',         color: '#ff9fc4' },
   ];
 
+  const LANGUAGE_COUNT = LANG_PHRASES.length;
+  const hdrPill = document.querySelector('.hdr-pill');
+  if (hdrPill) hdrPill.textContent = `PRO HDR · 9:16 · ${LANGUAGE_COUNT} TIL`;
+  const sidebarIntro = document.querySelector('.sidebar-header p');
+  if (sidebarIntro) sidebarIntro.textContent = `${LANGUAGE_COUNT} tilda "I love you" • Kadrma-kadr sinxron 9:16`;
+
   // =========================================================================
   // 2. COLOR PALETTES FOR THE 4 SPOTLIGHT STOPS
   // =========================================================================
@@ -763,31 +769,31 @@
     original: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 104, 152], core: [255, 210, 224], glow: 'rgba(255, 78, 132, 0.72)',  badgeLang: 'HINDI' },
       { key: 'EYE',   uz: "KO'Z", tint: [224, 62, 108],  core: [255, 198, 214], glow: 'rgba(235, 58, 112, 0.78)',  badgeLang: 'FRENCH' },
-      { key: 'RING',  uz: 'NUR',  tint: [255, 196, 98],  core: [255, 248, 220], glow: 'rgba(255, 198, 92, 0.92)',  badgeLang: 'BENGALI' },
+      { key: 'COLLAR',  uz: 'YOQA',  tint: [255, 196, 98],  core: [255, 248, 220], glow: 'rgba(255, 198, 92, 0.92)',  badgeLang: 'BENGALI' },
       { key: 'HAIR',  uz: 'SOCH', tint: [204, 126, 255], core: [242, 220, 255], glow: 'rgba(196, 112, 255, 0.75)', badgeLang: 'KOREAN' },
     ],
     bordo: [
       { key: 'LIPS',  uz: 'LAB',  tint: [225, 42, 86],   core: [255, 200, 216], glow: 'rgba(220, 38, 86, 0.80)',   badgeLang: 'UZBEK' },
       { key: 'EYE',   uz: "KO'Z", tint: [255, 92, 138],  core: [255, 224, 232], glow: 'rgba(255, 86, 136, 0.78)',  badgeLang: 'FRENCH' },
-      { key: 'RING',  uz: 'NUR',  tint: [245, 202, 146], core: [255, 248, 232], glow: 'rgba(245, 200, 140, 0.88)', badgeLang: 'TURKISH' },
+      { key: 'COLLAR',  uz: 'YOQA',  tint: [245, 202, 146], core: [255, 248, 232], glow: 'rgba(245, 200, 140, 0.88)', badgeLang: 'TURKISH' },
       { key: 'HAIR',  uz: 'SOCH', tint: [188, 66, 116],  core: [252, 210, 226], glow: 'rgba(190, 62, 115, 0.76)',  badgeLang: 'ITALIAN' },
     ],
     golden: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 152, 92],  core: [255, 238, 210], glow: 'rgba(255, 148, 84, 0.80)',  badgeLang: 'SPANISH' },
       { key: 'EYE',   uz: "KO'Z", tint: [255, 198, 96],  core: [255, 248, 220], glow: 'rgba(255, 196, 86, 0.86)',  badgeLang: 'UZBEK' },
-      { key: 'RING',  uz: 'NUR',  tint: [255, 226, 138], core: [255, 253, 240], glow: 'rgba(255, 224, 128, 0.94)', badgeLang: 'ARABIC' },
+      { key: 'COLLAR',  uz: 'YOQA',  tint: [255, 226, 138], core: [255, 253, 240], glow: 'rgba(255, 224, 128, 0.94)', badgeLang: 'ARABIC' },
       { key: 'HAIR',  uz: 'SOCH', tint: [232, 136, 116], core: [255, 226, 216], glow: 'rgba(232, 130, 110, 0.76)', badgeLang: 'PERSIAN' },
     ],
     neon: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 72, 168],  core: [255, 220, 242], glow: 'rgba(255, 72, 168, 0.84)',  badgeLang: 'JAPANESE' },
       { key: 'EYE',   uz: "KO'Z", tint: [78, 226, 255],  core: [220, 250, 255], glow: 'rgba(72, 220, 255, 0.82)',  badgeLang: 'KOREAN' },
-      { key: 'RING',  uz: 'NUR',  tint: [176, 110, 255], core: [236, 222, 255], glow: 'rgba(176, 108, 255, 0.88)', badgeLang: 'UZBEK' },
+      { key: 'COLLAR',  uz: 'YOQA',  tint: [176, 110, 255], core: [236, 222, 255], glow: 'rgba(176, 108, 255, 0.88)', badgeLang: 'UZBEK' },
       { key: 'HAIR',  uz: 'SOCH', tint: [110, 255, 206], core: [226, 255, 244], glow: 'rgba(102, 255, 202, 0.78)', badgeLang: 'ENGLISH' },
     ],
     truecolor: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 255, 255], core: [255, 245, 248], glow: 'rgba(255, 160, 185, 0.65)', badgeLang: 'UZBEK' },
       { key: 'EYE',   uz: "KO'Z", tint: [255, 255, 255], core: [255, 250, 240], glow: 'rgba(255, 210, 170, 0.65)', badgeLang: 'FRENCH' },
-      { key: 'RING',  uz: 'NUR',  tint: [255, 232, 175], core: [255, 252, 238], glow: 'rgba(255, 220, 130, 0.85)', badgeLang: 'HINDI' },
+      { key: 'COLLAR',  uz: 'YOQA',  tint: [255, 232, 175], core: [255, 252, 238], glow: 'rgba(255, 220, 130, 0.85)', badgeLang: 'HINDI' },
       { key: 'HAIR',  uz: 'SOCH', tint: [255, 255, 255], core: [244, 238, 255], glow: 'rgba(205, 175, 255, 0.65)', badgeLang: 'KOREAN' },
     ],
   };
@@ -803,10 +809,12 @@
   const LOGICAL_W = 1080;
   const LOGICAL_H = 1920;
 
+  // Portrait-relative coordinates (0..1), adjustable in hotspot edit mode.
+  // This point is the shirt collar in the current portrait, not a ring.
   const DEFAULT_HOTSPOTS = [
     { x: 0.50, y: 0.59 }, // 0: LIPS
     { x: 0.42, y: 0.41 }, // 1: EYE
-    { x: 0.61, y: 0.72 }, // 2: RING / GLOW
+    { x: 0.61, y: 0.72 }, // 2: COLLAR
     { x: 0.66, y: 0.30 }, // 3: HAIR
   ];
 
@@ -821,8 +829,9 @@
     heroPhrase: 'I love you',
     brandHandle: '@luvify.uz',
     captionLang: 'en',
-    povLine1: 'POV: I wrote "I love you" 7,000 times...',
+    povLine1: '',
     povLine2: 'till the letter became you 🤍',
+    povAuto: true,
     showIDE: true,
     showPOV: true,
     showHUD: true,
@@ -1165,7 +1174,7 @@
 
     ctx.restore();
 
-    // Radiant sparkle / ring jewel accent near hotspot 3 (so Gold Bloom pops!)
+    // Warm collar highlight accent near hotspot 3.
     const rx = w * 0.61, ry = h * 0.72;
     const ringG = ctx.createRadialGradient(rx, ry, 4 * s, rx, ry, 92 * s);
     ringG.addColorStop(0, 'rgba(255, 250, 232, 0.96)');
@@ -1305,8 +1314,8 @@
     hiCtx.putImageData(hiImg, 0, 0);
     colCtx.putImageData(colImg, 0, 0);
 
-    // 3. Build DENSE MULTILINGUAL TYPOGRAPHY MASK (white glyphs on transparent)
-    //    AND FULL-COLOR MOSAIC CANVAS (7,000+ vibrant phrases for Zoom-Out / Zoom-In!)
+    // 3. Build the multilingual typography mask and color mosaic.
+    // Count the phrases actually painted; the HUD, POV and editor all reuse this value.
     const denseRowCount = state.density === 'ultra' ? 112 : state.density === 'high' ? 88 : 66;
     const rowH = H / denseRowCount;
 
@@ -1328,6 +1337,7 @@
     const customHero = (state.heroPhrase || 'I love you').trim();
 
     let totalWords = 0;
+    const wordRegions = [];
     const phrasePool = [{ lang: 'HERO', text: customHero, color: '#ffe8a8' }, ...LANG_PHRASES];
 
     // Layer A: ultra-fine tightly packed typographic grid rows
@@ -1347,6 +1357,7 @@
         }
         const txt = entry.text;
         const wText = mCtx.measureText(txt).width;
+        wordRegions.push({ x, y, w: wText, h: baseFontSize, text: txt, lang: entry.lang, color: entry.color });
 
         mCtx.fillStyle = `rgba(255,255,255,${(0.76 + rng() * 0.24).toFixed(2)})`;
         mCtx.fillText(txt, x, y);
@@ -1373,6 +1384,7 @@
       while (x < W - 20) {
         const entry = LANG_PHRASES[Math.floor(rng() * LANG_PHRASES.length)];
         const tw = mCtx.measureText(entry.text).width;
+        wordRegions.push({ x, y, w: tw, h: fs, text: entry.text, lang: entry.lang, color: entry.color });
         mCtx.fillStyle = 'rgba(255,255,255,0.42)';
         mCtx.fillText(entry.text, x, y);
         cmCtx.fillStyle = entry.color;
@@ -1384,6 +1396,15 @@
     }
     cmCtx.globalAlpha = 1;
     state.wordCount = totalWords;
+    if (state.povAuto) {
+      const count = state.wordCount.toLocaleString();
+      const pov = state.heroPhrase === 'Men seni sevaman'
+        ? `POV: "Men seni sevaman" deb ${count} marta yozdim...`
+        : `POV: I wrote "${state.heroPhrase}" ${count} times...`;
+      state.povLine1 = pov;
+      const povInput = $('povLine1');
+      if (povInput) povInput.value = pov;
+    }
 
     // 4. Composite MASTER B&W HDR TYPOGRAPHY PORTRAIT (mask × gray + highlight bloom)
     const bwC = document.createElement('canvas');
@@ -1450,9 +1471,9 @@
       { x:  44, y: -19, text: '사랑해',                       size: 13.0, color: '#ffe07a', glow: '#ffae30' },
       { x: -28, y:  19, text: 'నేను నిన్ను ప్రేమిస్తున్నాను', size: 11.8, color: '#ffd980', glow: '#ffaa2b' },
       { x:  46, y:  19, text: 'আমি তোমায় ভালোবাসি',          size: 11.5, color: '#ffc0e8', glow: '#ff52b0' },
-      { x:   0, y:  37, text: 'Szeretlek',                   size: 12.2, color: '#ff9dc4', glow: '#ff4488' },
-      { x: -64, y:  37, text: 'Te amo',                      size: 11.8, color: '#ffab9e', glow: '#ff5555' },
-      { x:  64, y:  37, text: 'Seni seviyorum',              size: 11.4, color: '#ffce99', glow: '#ff8a3d' },
+      { x:  -8, y:  37, text: 'Szeretlek',                  size: 12.2, color: '#ff9dc4', glow: '#ff4488' },
+      { x: -112, y:  37, text: 'Te amo',                     size: 11.8, color: '#ffab9e', glow: '#ff5555' },
+      { x: 112, y:  37, text: 'Seni seviyorum',              size: 11.4, color: '#ffce99', glow: '#ff8a3d' },
       { x:   0, y: -37, text: 'Nakupenda',                   size: 11.8, color: '#ffa8c8', glow: '#ff4d94' },
       { x: -66, y: -37, text: 'دوستت دارم',                  size: 11.6, color: '#ffc0d0', glow: '#ff6688' },
       { x:  66, y: -37, text: 'Jag älskar dig',              size: 11.2, color: '#a8dcff', glow: '#44a8ff' },
@@ -1510,7 +1531,7 @@
 
     baked = {
       W, H,
-      rawC, grayC, hiC, colC, maskC,
+      rawC, grayC, hiC, colC, maskC, wordRegions,
       bwC, colorMosaicC, colMosaicMasked, trueColWords,
       heroCluster, floatWords,
       fontStack, serifStack,
@@ -1533,7 +1554,7 @@
     //  6.2s -> transition from full portrait into spot 0 (LIPS)
     //  7.0 - 8.5s -> LIPS
     //  9.0 - 10.7s -> EYE
-    // 11.4 - 13.1s -> RING / GOLD BLOOM
+    // 11.4 - 13.1s -> COLLAR / GOLD BLOOM
     // 13.7 - 15.1s -> HAIR
     // 15.4 -> return cleanly to full portrait
     if (mt < 5.9 || mt > 15.7) {
@@ -1550,7 +1571,7 @@
       { t: 8.3,  x: hs[0].x, y: hs[0].y, z: 2.15, r: 0.27, idx: 0, glow: 0.90 },
       { t: 9.4,  x: hs[1].x, y: hs[1].y, z: 3.10, r: 0.24, idx: 1, glow: 1.00 }, // EYE (Ruby)
       { t: 10.5, x: hs[1].x, y: hs[1].y, z: 2.55, r: 0.26, idx: 1, glow: 0.95 },
-      { t: 11.7, x: hs[2].x, y: hs[2].y, z: 2.80, r: 0.27, idx: 2, glow: 1.48 }, // RING (HDR Gold Flare!)
+      { t: 11.7, x: hs[2].x, y: hs[2].y, z: 2.80, r: 0.27, idx: 2, glow: 1.48 }, // COLLAR (HDR Gold Flare!)
       { t: 12.8, x: hs[2].x, y: hs[2].y, z: 2.25, r: 0.30, idx: 2, glow: 1.35 },
       { t: 14.0, x: hs[3].x, y: hs[3].y, z: 2.50, r: 0.25, idx: 3, glow: 1.05 }, // HAIR (Violet)
       { t: 14.9, x: hs[3].x, y: hs[3].y, z: 1.85, r: 0.24, idx: 3, glow: 0.80 },
@@ -1588,14 +1609,14 @@
       const zCurve = 1 - Math.pow(1 - u, 2.35);
       const zoom = Z_MAX * Math.pow(1 / Z_MAX, zCurve);
       const vectorHeroAlpha = 1 - smoothstep(1.9, 3.3, mt);
-      const bwMorph = smoothstep(2.65, 4.15, mt);
+      const bwMorph = smoothstep(2.75, 4.25, mt);
       return {
         zoom, cx: 0.5, cy: 0.5,
         phase: mt < 0.75 ? 'WORD' : 'ZOOM OUT',
         phaseFull: mt < 0.75 ? 'WORD · macro' : 'ZOOM OUT · gathering',
         vectorHeroAlpha,
-        colorMosaicAlpha: smoothstep(0.65, 1.75, mt) * (1 - smoothstep(3.15, 4.15, mt)),
-        colMaskAlpha: smoothstep(2.4, 3.1, mt) * (1 - smoothstep(3.55, 4.25, mt)),
+        colorMosaicAlpha: smoothstep(0.65, 1.75, mt) * (1 - smoothstep(2.75, 4.25, mt)),
+        colMaskAlpha: smoothstep(2.55, 3.2, mt) * (1 - smoothstep(3.75, 4.35, mt)),
         bwAlpha: bwMorph,
         hotspot,
       };
@@ -1618,7 +1639,7 @@
 
     if (mt < 15.65) {
       // Phase 3: Cursor Spotlight Color Tour
-      const names = ['LIPS', 'EYE', 'RING', 'HAIR'];
+      const names = ['LIPS', 'EYE', 'COLLAR', 'HAIR'];
       const uzNames = ['LAB', "KO'Z", 'NUR', 'SOCH'];
       const activeName = state.captionLang === 'uz'
         ? (uzNames[hotspot.activeIdx] || 'NUR')
@@ -1663,9 +1684,9 @@
       phase: 'LOOP',
       phaseFull: 'ZOOM IN · loop',
       vectorHeroAlpha: smoothstep(19.3, 20.6, mt),
-      colorMosaicAlpha: smoothstep(18.85, 19.75, mt) * (1 - smoothstep(20.4, 21.55, mt)),
+      colorMosaicAlpha: smoothstep(18.85, 20.10, mt) * (1 - smoothstep(20.4, 21.55, mt)),
       colMaskAlpha: smoothstep(18.3, 19.0, mt) * (1 - smoothstep(19.7, 20.3, mt)),
-      bwAlpha: 1 - smoothstep(18.8, 19.8, mt),
+      bwAlpha: 1 - smoothstep(18.85, 20.10, mt),
       hotspot,
     };
   }
@@ -1688,6 +1709,10 @@
     const cam = getCameraState(mt);
     const beat = getBeatBoost(t);
     const pal = PALETTES[state.palette] || PALETTES.original;
+    // Reduce glow and grain during the two extreme macro zoom passages.
+    const macroFxScale = mt < 4.2
+      ? lerp(0.56, 1, smoothstep(1.5, 4.2, mt))
+      : mt > 18.2 ? lerp(1, 0.56, smoothstep(18.2, 20.8, mt)) : 1;
 
     ctx.save();
     if (outW !== LOGICAL_W || outH !== LOGICAL_H) {
@@ -1726,10 +1751,10 @@
     // 1. Base B&W HDR Typography Portrait
     drawWithCamera(baked.bwC, cam.bwAlpha);
 
-    // 2. Color-Masked Transition Portrait (during morph 2.4–4.2s / 18.3–20.3s)
+    // 2. Color-Masked Transition Portrait (smooth 1.5s blend on both passes).
     drawWithCamera(baked.colMosaicMasked, cam.colMaskAlpha);
 
-    // 3. Full-Color Multilingual Mosaic (during zoom 1.1–4.1s / 18.9–21.4s)
+    // 3. Full-Color Multilingual Mosaic (paired with the monochrome crossfade).
     drawWithCamera(baked.colorMosaicC, cam.colorMosaicAlpha);
 
     // 4. CURSOR SPOTLIGHT COLOR & SHINE LAYER (6.0–15.65s)
@@ -1783,22 +1808,33 @@
       // Draw crisp colored words through camera transform!
       drawWithCamera(spotTmp, 0.98 * hs.mix, 'source-over');
       // Additive HDR emission pass (gives luminous colored neon-silk depth!)
-      const bloomAmt = (0.42 + beat * 0.32) * state.bloom * hs.glowBoost * hs.mix;
+      const bloomAmt = (0.42 + beat * 0.32) * state.bloom * macroFxScale * hs.glowBoost * hs.mix;
       drawWithCamera(spotTmp, clamp(bloomAmt, 0, 1), 'lighter');
 
       // Screen-space coordinates of the spotlight center for HDR flare, floating words, cursor & tooltip
       const tipX = W * 0.5 + (hs.x - cam.cx) * W * cam.zoom;
       const tipY = H * 0.5 + (hs.y - cam.cy) * H * cam.zoom;
       const screenR = radPx * cam.zoom;
+      // Find the actual phrase painted nearest to the cursor's portrait coordinate.
+      let activeWord = null;
+      let activeWordScore = Infinity;
+      const cursorImageX = hs.x * W;
+      const cursorImageY = hs.y * H;
+      for (const region of baked.wordRegions) {
+        const dx = region.x + region.w * 0.5 - cursorImageX;
+        const dy = region.y - cursorImageY;
+        const score = dx * dx + dy * dy * 1.45;
+        if (score < activeWordScore) { activeWordScore = score; activeWord = region; }
+      }
 
-      // Optical HDR radial glow flare (huge molten gold halo on RING hotspot!)
+      // Soft optical highlight follows the active portrait detail.
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const flareR = screenR * (hs.activeIdx === 2 ? 1.22 : 0.85) * (1 + beat * 0.16);
+      const flareR = screenR * (hs.activeIdx === 2 ? 1.05 : 0.78) * (1 + beat * 0.10);
       const flareG = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, flareR);
       const [cr, cg, cb] = stop.core;
       const [tr, tg, tb] = stop.tint;
-      const coreAlpha = clamp((hs.activeIdx === 2 ? 0.44 : 0.24) * state.bloom * hs.mix * (1 + beat * 0.25), 0, 0.72);
+      const coreAlpha = clamp((hs.activeIdx === 2 ? 0.32 : 0.20) * state.bloom * macroFxScale * hs.mix * (1 + beat * 0.18), 0, 0.58);
       flareG.addColorStop(0.0, `rgba(${cr},${cg},${cb},${coreAlpha})`);
       flareG.addColorStop(0.32, `rgba(${tr},${tg},${tb},${coreAlpha * 0.55})`);
       flareG.addColorStop(0.70, `rgba(${tr},${tg},${tb},${coreAlpha * 0.12})`);
@@ -1809,7 +1845,7 @@
       ctx.fill();
       ctx.restore();
 
-      // Subtle floating luminous vector words lifting around cursor ("spot.colour().shine().float()")
+      // Subtle floating luminous vector words lift around the cursor (spot.color().shine().float()).
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1831,16 +1867,16 @@
         ctx.font = `700 ${fs.toFixed(1)}px ${fw.serif ? baked.serifStack : baked.fontStack}`;
         ctx.fillStyle = `rgba(${cr},${cg},${cb},${clamp(alpha, 0, 0.92)})`;
         ctx.shadowColor = stop.glow;
-        ctx.shadowBlur = 12 * state.bloom;
+        ctx.shadowBlur = 8 * state.bloom * macroFxScale;
         ctx.fillText(fw.text, sxw + floatX, syw + floatY);
       }
       ctx.restore();
 
-      // Subtle chromatic sheen ring right around HDR peak (RING golden flare!)
+      // Subtle chromatic sheen around the active collar hotspot.
       if (hs.activeIdx === 2 && hs.mix > 0.4) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.22 * hs.mix * state.bloom;
+        ctx.globalAlpha = 0.14 * hs.mix * state.bloom * macroFxScale;
         ctx.strokeStyle = 'rgba(255, 110, 140, 0.85)';
         ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(tipX - 3, tipY, screenR * 0.42, 0, Math.PI * 2); ctx.stroke();
@@ -1883,29 +1919,41 @@
 
       // Frosted-glass Language Tooltip Pill next to cursor!
       if (state.showTooltip && hs.mix > 0.35) {
-        const badgeLangKey = stop.badgeLang;
-        const found = LANG_PHRASES.find((l) => l.lang === badgeLangKey) || LANG_PHRASES[0];
-        const badgeTxt = badgeLangKey === 'UZBEK'
-          ? `UZBEK · ${state.heroPhrase}`
-          : `${found.lang} · ${found.text}`;
+        const fallbackLangKey = stop.badgeLang;
+        const fallbackPhrase = LANG_PHRASES.find((l) => l.lang === fallbackLangKey) || LANG_PHRASES[0];
+        const badgeLang = activeWord?.lang || fallbackPhrase.lang;
+        const badgePhrase = activeWord?.text || (fallbackLangKey === 'UZBEK' ? state.heroPhrase : fallbackPhrase.text);
         ctx.save();
         ctx.globalAlpha = clamp((hs.mix - 0.2) * 1.35, 0, 1);
         ctx.font = `600 18px 'JetBrains Mono', ${baked.fontStack}`;
-        const tw = ctx.measureText(badgeTxt).width;
+        const labelText = `${badgeLang} · `;
+        const labelW = ctx.measureText(labelText).width;
+        const phraseW = ctx.measureText(badgePhrase).width;
         const padX = 16, bh = 38;
-        const bw = tw + padX * 2;
+        const bw = labelW + phraseW + padX * 2;
         const bx = clamp(tipX + 26, 20, W - bw - 20);
         const by = clamp(tipY + 42, 48, H - bh - 36);
         roundRect(ctx, bx, by, bw, bh, 8);
-        ctx.fillStyle = 'rgba(12, 8, 12, 0.84)';
+        ctx.fillStyle = 'rgba(12, 8, 12, 0.88)';
         ctx.fill();
-        ctx.strokeStyle = `rgba(${tr},${tg},${tb},0.55)`;
+        ctx.strokeStyle = `rgba(${tr},${tg},${tb},0.62)`;
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.fillStyle = '#f8f2f5';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(badgeTxt, bx + padX, by + bh * 0.5 + 1);
+        ctx.fillStyle = 'rgba(230,220,228,0.72)';
+        ctx.fillText(labelText, bx + padX, by + bh * 0.5 + 1);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = stop.glow;
+        ctx.shadowBlur = 5 * macroFxScale;
+        ctx.fillText(badgePhrase, bx + padX + labelW, by + bh * 0.5 + 1);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.9)`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bx + padX + labelW, by + bh - 7);
+        ctx.lineTo(bx + padX + labelW + phraseW, by + bh - 7);
+        ctx.stroke();
         ctx.restore();
       }
     }
@@ -1981,7 +2029,7 @@
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = clamp(0.16 * state.bloom * (1 + beat * 0.35), 0, 0.38);
+      ctx.globalAlpha = clamp(0.12 * state.bloom * macroFxScale * (1 + beat * 0.22), 0, 0.28);
       ctx.drawImage(bloomB, 0, 0, W, H);
       ctx.restore();
     }
@@ -1995,7 +2043,7 @@
 
     if (state.grain > 0.004) {
       ctx.save();
-      ctx.globalAlpha = state.grain;
+      ctx.globalAlpha = state.grain * (0.55 + 0.45 * macroFxScale);
       ctx.globalCompositeOperation = 'overlay';
       const gx = ((mt * 97) | 0) % 128;
       const gy = ((mt * 61) | 0) % 128;
@@ -2022,8 +2070,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.82)';
       ctx.fillText('LUVIFY_LOVE.tsx', 26, 26);
       ctx.fillStyle = 'rgba(220,208,216,0.68)';
-      ctx.fillText(state.brandHandle, 26, 50);
-      ctx.fillText(`words ${state.wordCount.toLocaleString()} · langs 52`, 26, 74);
+      ctx.fillText(`words ${state.wordCount.toLocaleString()} · langs ${LANGUAGE_COUNT}`, 26, 50);
 
       // Top-right
       ctx.textAlign = 'right';
@@ -2036,22 +2083,17 @@
       ctx.fillStyle = 'rgba(220,208,216,0.70)';
       ctx.fillText(`zoom ${cam.zoom.toFixed(1)}×`, W - 26, 74);
 
-      // Center subtle watermark handle just like editorial reels
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(255,255,255,0.28)';
-      ctx.font = `500 20px 'JetBrains Mono', monospace`;
-      ctx.fillText(state.brandHandle, W * 0.68, H * 0.22);
       ctx.restore();
     }
 
     ctx.restore(); // End portrait stage clip
 
     // -----------------------------------------------------------------------
-    // B. CHAPTER TIMELINE BAR (WORD · PORTRAIT · LIPS · EYE · RING · HAIR · LOOP)
+    // B. CHAPTER TIMELINE BAR (WORD · PORTRAIT · LIPS · EYE · COLLAR · HAIR · LOOP)
     // -----------------------------------------------------------------------
     const chLabels = state.captionLang === 'uz'
       ? ["SO'Z", 'PORTRET', 'LAB', "KO'Z", 'NUR', 'SOCH', "SO'Z"]
-      : ['WORD', 'PORTRAIT', 'LIPS', 'EYE', 'RING', 'HAIR', 'WORD'];
+      : ['WORD', 'PORTRAIT', 'LIPS', 'EYE', 'COLLAR', 'HAIR', 'WORD'];
     const activeChap = mt < 3.6 ? 0 : mt < 6.4 ? 1 : mt < 8.6 ? 2 : mt < 10.9 ? 3 : mt < 13.3 ? 4 : mt < 15.6 ? 5 : mt < 18.8 ? 1 : 6;
 
     ctx.save();
@@ -2086,7 +2128,11 @@
       ctx.fillStyle = '#060406';
       ctx.fillRect(0, layout.povY, W, layout.povH);
 
-      const line1 = state.povLine1 || '';
+      const line1 = state.povAuto
+        ? (state.heroPhrase === 'Men seni sevaman'
+          ? `POV: "Men seni sevaman" deb ${state.wordCount.toLocaleString()} marta yozdim...`
+          : `POV: I wrote "${state.heroPhrase}" ${state.wordCount.toLocaleString()} times...`)
+        : (state.povLine1 || '');
       const line2 = state.povLine2 || '';
       ctx.font = `700 28px 'Inter', sans-serif`;
       const maxW = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width);
@@ -2142,8 +2188,8 @@
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(218, 204, 212, 0.72)';
     const subTag = state.captionLang === 'uz'
-      ? '52 TILDA "MEN SENI SEVAMAN" · KOD BILAN YARATILDI'
-      : 'I LOVE YOU IN 50+ LANGUAGES · MADE WITH CODE';
+      ? `${LANGUAGE_COUNT} TILDA "MEN SENI SEVAMAN" · KOD BILAN YARATILDI`
+      : `I LOVE YOU IN ${LANGUAGE_COUNT} LANGUAGES · MADE WITH CODE`;
     ctx.fillText(subTag, W - 34, fy);
     ctx.restore();
 
@@ -2175,7 +2221,7 @@
       lines = isUz
         ? ['buni yozmoqchi bo‘lgan', 'insoningizga yuboring']
         : ['send this to the one', "you'd write it for"];
-      alpha = smoothstep(17.05, 17.45, mt) * (1 - smoothstep(19.1, 19.65, mt));
+      alpha = smoothstep(17.05, 17.45, mt) * (1 - smoothstep(17.65, 18.15, mt));
       y = 152;
       showHeart = true;
     }
@@ -2188,7 +2234,19 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = 'rgba(0,0,0,0.92)';
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#fff9fc';
+
+    // Soft dark gradient keeps captions readable over bright portrait details.
+    const captionTop = y - 42;
+    const captionBottom = y + (lines.length - 1) * 52 + 42;
+    const captionShade = ctx.createLinearGradient(0, captionTop, 0, captionBottom);
+    captionShade.addColorStop(0, 'rgba(3,2,5,0)');
+    captionShade.addColorStop(0.18, 'rgba(3,2,5,0.62)');
+    captionShade.addColorStop(0.82, 'rgba(3,2,5,0.62)');
+    captionShade.addColorStop(1, 'rgba(3,2,5,0)');
+    ctx.fillStyle = captionShade;
+    ctx.fillRect(0, captionTop, W, captionBottom - captionTop);
     ctx.fillStyle = '#fff9fc';
 
     lines.forEach((ln, idx) => {
@@ -2252,17 +2310,17 @@
     ctx.fillStyle = 'rgba(220,210,220,0.62)';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`love-letter.js · ${state.brandHandle}`, x + w - 24, y + 25);
+    ctx.fillText('love-letter.js', x + w - 24, y + 25);
 
     // 7 synchronized code lines!
     const safeHero = (state.heroPhrase || 'I love you').replace(/'/g, '');
     const codeLines = [
       { start: 0.0,  end: 0.01, tokens: [{ c: '#6e7681', s: `// I wrote "${safeHero}" ${state.wordCount.toLocaleString()} times. 🤍` }] },
-      { start: 0.0,  end: 0.01, tokens: [{ c: '#ff7b72', s: 'const ' }, { c: '#f0f6fc', s: 'words ' }, { c: '#79c0ff', s: '= ' }, { c: '#d2a8ff', s: 'loveIn' }, { c: '#f0f6fc', s: '(' }, { c: '#79c0ff', s: '52' }, { c: '#f0f6fc', s: ') ' }, { c: '#6e7681', s: '// languages' }] },
-      { start: 0.4,  end: 2.2,  tokens: [{ c: '#79c0ff', s: 'camera' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'zoomOut' }, { c: '#f0f6fc', s: '(' }, { c: '#ffa657', s: 'from: ' }, { c: '#a5d6ff', s: `'${safeHero}'` }, { c: '#f0f6fc', s: ')' }] },
+      { start: 0.0,  end: 0.01, tokens: [{ c: '#ff7b72', s: 'const ' }, { c: '#f0f6fc', s: 'words ' }, { c: '#79c0ff', s: '= ' }, { c: '#d2a8ff', s: 'loveIn' }, { c: '#f0f6fc', s: '(' }, { c: '#79c0ff', s: String(LANGUAGE_COUNT) }, { c: '#f0f6fc', s: ') ' }, { c: '#6e7681', s: '// languages' }] },
+      { start: 0.4,  end: 2.2,  tokens: [{ c: '#79c0ff', s: 'camera' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'zoomOut' }, { c: '#f0f6fc', s: '(' }, { c: '#a5d6ff', s: `'${safeHero}'` }, { c: '#f0f6fc', s: ')' }] },
       { start: 2.3,  end: 4.1,  tokens: [{ c: '#79c0ff', s: 'words' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'become' }, { c: '#f0f6fc', s: '(myPhoto).' }, { c: '#ff7b72', s: 'blackAndWhite' }, { c: '#f0f6fc', s: '()' }] },
-      { start: 5.9,  end: 7.4,  tokens: [{ c: '#79c0ff', s: 'cursor' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'visit' }, { c: '#f0f6fc', s: '(lips, eye, ring, hair)' }] },
-      { start: 7.5,  end: 9.2,  tokens: [{ c: '#79c0ff', s: 'spot' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'colour' }, { c: '#f0f6fc', s: '().' }, { c: '#d2a8ff', s: 'shine' }, { c: '#f0f6fc', s: '().' }, { c: '#d2a8ff', s: 'float' }, { c: '#f0f6fc', s: '()' }] },
+      { start: 5.9,  end: 7.4,  tokens: [{ c: '#79c0ff', s: 'cursor' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'visit' }, { c: '#f0f6fc', s: '(lips, eye, collar, hair)' }] },
+      { start: 7.5,  end: 9.2,  tokens: [{ c: '#79c0ff', s: 'spot' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'color' }, { c: '#f0f6fc', s: '().' }, { c: '#d2a8ff', s: 'shine' }, { c: '#f0f6fc', s: '().' }, { c: '#d2a8ff', s: 'float' }, { c: '#f0f6fc', s: '()' }] },
       { start: 17.5, end: 19.6, tokens: [{ c: '#79c0ff', s: 'camera' }, { c: '#f0f6fc', s: '.' }, { c: '#d2a8ff', s: 'zoomIn' }, { c: '#f0f6fc', s: '(' }, { c: '#a5d6ff', s: `'${safeHero}'` }, { c: '#f0f6fc', s: ') ' }, { c: '#6e7681', s: '// loop' }] },
     ];
 
@@ -2336,7 +2394,7 @@
     const pct = Math.round(clamp(t / state.duration, 0, 1) * 100);
     ctx.fillText(`hdr · webcodecs · ${phaseLabel.split(' ')[0].toLowerCase()} · ${pct}%`, x + 98, sy + 21);
     ctx.textAlign = 'right';
-    ctx.fillText(state.brandHandle, x + w - 22, sy + 21);
+    // Footer carries the single persistent brand mark; IDE status remains uncluttered.
 
     ctx.restore();
   }
@@ -2884,10 +2942,12 @@
       $('heroPhrase').value = state.heroPhrase;
       document.querySelectorAll('[data-phrase]').forEach((c) => c.classList.toggle('active', c === chip));
       if (state.heroPhrase === 'Men seni sevaman') {
-        $('povLine1').value = state.povLine1 = 'POV: "Men seni sevaman" deb 7,000 marta yozdim...';
+        state.povAuto = true;
+        $('povLine1').value = state.povLine1 = `POV: "Men seni sevaman" deb ${state.wordCount.toLocaleString()} marta yozdim...`;
         $('povLine2').value = state.povLine2 = 'va bu xat senga aylandi 🤍';
       } else {
-        $('povLine1').value = state.povLine1 = `POV: I wrote "${state.heroPhrase}" 7,000 times...`;
+        state.povAuto = true;
+        $('povLine1').value = state.povLine1 = `POV: I wrote "${state.heroPhrase}" ${state.wordCount.toLocaleString()} times...`;
         $('povLine2').value = state.povLine2 = 'till the letter became you 🤍';
       }
       bakeAllAssets(); drawPreviewNow();
@@ -2896,7 +2956,7 @@
 
   $('brandHandle').addEventListener('input', (e) => { state.brandHandle = e.target.value || '@luvify.uz'; drawPreviewNow(); });
   $('captionLang').addEventListener('change', (e) => { state.captionLang = e.target.value; drawPreviewNow(); });
-  $('povLine1').addEventListener('input', (e) => { state.povLine1 = e.target.value; drawPreviewNow(); });
+  $('povLine1').addEventListener('input', (e) => { state.povAuto = false; state.povLine1 = e.target.value; drawPreviewNow(); });
   $('povLine2').addEventListener('input', (e) => { state.povLine2 = e.target.value; drawPreviewNow(); });
 
   $('toggleIDE').addEventListener('change', (e) => { state.showIDE = e.target.checked; bakeAllAssets(); drawPreviewNow(); });
