@@ -759,6 +759,7 @@
     let orbSprites = [];
     let coreAuraSprite = null;
     let sparkSprites = [];
+    let goldSparkSprite = null;
     let textSprites = [];
     let blurredTextSprites = [];
 
@@ -857,6 +858,7 @@
       const pal = PALETTES[activePaletteKey];
       orbSprites = pal.colors.map((hex) => makeOrbSprite(hex, 64));
       sparkSprites = pal.colors.map((hex) => makeSparkSprite(hex, 72));
+      goldSparkSprite = makeSparkSprite("#f6d18b", 76);
       coreAuraSprite = makeCoreAura(pal.colors[0], pal.colors[3]);
       textSprites = FONT_FAMILIES.flatMap((family) =>
         pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + family + '", cursive'))
@@ -1100,6 +1102,7 @@
           dy: -240 - rand() * 480 + Math.sin(dAng) * 140,
           dz: (rand() - 0.5) * 480,
           colorIdx: Math.floor(rand() * 5),
+          golden: rand() < 0.27,
           size: isTextStamp ? (12 + rand() * 5) : isSpark ? (22 + rand() * 20) : (isHeart ? 11 + rand() * 17 : 8 + rand() * 16),
           delay: rand(),
           twinkleFreq: 2.2 + rand() * 4.2,
@@ -1456,10 +1459,13 @@
             const dStart = 12.55 + (1 - edgeBias) * 0.32 + p.delay * 0.14;
             const u = clamp((t - dStart) / 1.25, 0, 1);
             const e = easeOutCubic(u);
-            x = p.nx + p.dx * e + Math.sin(u * 5 + p.twinklePhase) * 28;
-            y = p.ny + p.dy * e;
-            z = p.nz + p.dz * e;
-            alpha = (1 - smoothstep(0.28, 1.0, u)) * (p.isTextStamp ? 0.55 : 0.96);
+            // Yozuv mayda pushti/oltin uchqunlarga parchalanadi: yuqoriga va kamera tomon suzadi.
+            const drift = easeOutCubic(u);
+            const lift = (150 + p.delay * 260) * drift;
+            x = p.nx + p.dx * drift * 0.78 + Math.sin(u * 4.2 + p.twinklePhase) * 22 * drift;
+            y = p.ny + (p.dy - 120) * drift - lift;
+            z = p.nz + p.dz * drift - 190 * drift;
+            alpha = (1 - smoothstep(0.62, 1.0, u)) * (p.isTextStamp ? 0.92 : 0.96);
           }
         }
 
@@ -1529,6 +1535,19 @@
 
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
+
+      // Loop chokida qora kadr: boshidagi fade-in bilan birga yumshoq qaytish.
+      const fadeOut = smoothstep(13.70, 14.0, t);
+      const fadeIn = smoothstep(0.0, 0.30, t);
+      const edgeFade = Math.max(fadeOut, 1 - fadeIn);
+      if (edgeFade > 0.001) {
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = edgeFade;
+        ctx.fillStyle = "#030107";
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
     }
 
     function drawParticle(p, morphT, dispT) {
@@ -1562,7 +1581,10 @@
         return;
       }
 
-      const spr = p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx];
+      const dispersingHeart = p.isHeart && dispT >= 0.05;
+      const spr = dispersingHeart
+        ? (p.golden ? goldSparkSprite : sparkSprites[p.colorIdx])
+        : (p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx]);
       if (transitionBlurStrength > 0.025) {
         const trail = transitionBlurStrength * 0.72;
         ctx.globalAlpha *= 0.12 * trail;
