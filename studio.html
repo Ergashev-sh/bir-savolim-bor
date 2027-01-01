@@ -768,6 +768,7 @@
     let coreAuraSprite = null;
     let sparkSprites = [];
     let textSprites = [];
+    let blurredTextSprites = [];
 
     function hexToRgb(hex) {
       const n = parseInt(hex.replace("#", ""), 16);
@@ -868,6 +869,17 @@
       textSprites = FONT_FAMILIES.flatMap((family) =>
         pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + family + '", cursive'))
       );
+      // Xiralashtirilgan variantlar bir marta yaratiladi, har kadrda filter hisoblanmaydi.
+      blurredTextSprites = textSprites.map((source) => {
+        const blurred = document.createElement("canvas");
+        blurred.width = source.width + 18;
+        blurred.height = source.height + 18;
+        const bctx = blurred.getContext("2d");
+        bctx.filter = "blur(4px)";
+        bctx.drawImage(source, 9, 9);
+        bctx.filter = "none";
+        return blurred;
+      });
     }
 
     // ======== PLUMP, ROUNDED 3D HEART GEOMETRY ========
@@ -1510,23 +1522,23 @@
       if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
 
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
-      ctx.filter = p.focusBlur > 0.15 ? "blur(" + p.focusBlur.toFixed(1) + "px)" : "none";
 
       if (p.isHeart && morphT < 0.72 && dispT < 0.05) {
         const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
-        const spr = textSprites[fontOffset + p.colorIdx];
+        const spriteIndex = fontOffset + p.colorIdx;
+        const isBlurred = p.focusBlur > 1.5;
+        const spr = isBlurred ? blurredTextSprites[spriteIndex] : textSprites[spriteIndex];
         const aspect = spr.width / spr.height;
         // Yaqin kamerada har bir yozuv alohida o‘qiladigan bo‘lib kattalashadi.
         const th = Math.max(12, s * 0.88);
         const tw = th * aspect;
-        ctx.drawImage(spr, p.px - tw * 0.5, p.py - th * 0.5, tw, th);
-        ctx.filter = "none";
+        const pad = isBlurred ? 9 : 0;
+        ctx.drawImage(spr, p.px - (tw + pad * 2) * 0.5, p.py - (th + pad * 2) * 0.5, tw + pad * 2, th + pad * 2);
         return;
       }
 
       const spr = p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx];
       ctx.drawImage(spr, p.px - s, p.py - s, s * 2, s * 2);
-      ctx.filter = "none";
     }
 
     // ======== AUDIO PIPELINE ========
