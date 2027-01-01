@@ -870,12 +870,13 @@
       tctx.textAlign = "center";
       tctx.textBaseline = "middle";
       const [r, g, b] = hexToRgb(hex);
-      tctx.shadowColor = `rgba(${r},${g},${b},0.85)`;
-      tctx.shadowBlur = 7;
-      tctx.lineWidth = 2;
-      tctx.strokeStyle = `rgba(${r},${g},${b},0.7)`;
+      tctx.shadowColor = `rgba(${r},${g},${b},1)`;
+      tctx.shadowBlur = 15;
+      tctx.lineWidth = 2.5;
+      tctx.strokeStyle = `rgba(${r},${g},${b},0.98)`;
       tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
-      tctx.fillStyle = "#fff7fb";
+      tctx.shadowBlur = 0;
+      tctx.fillStyle = "#ffffff";
       tctx.fillText(displayLabel, tc.width * 0.5, tc.height * 0.5);
       return tc;
     }
