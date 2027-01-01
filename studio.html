@@ -543,46 +543,7 @@
         <input id="nameInput" type="text" value="Ism" maxlength="28" placeholder="Ism kiriting..." />
       </div>
 
-      <div class="field">
-        <label for="fontSelect">Shrift uslubi</label>
-        <select id="fontSelect">
-          <optgroup label="Romantik qo‘lyozma">
-            <option value="Great Vibes" selected>Great Vibes — nafis klassik</option>
-            <option value="Allura">Allura — yengil va nozik</option>
-            <option value="Parisienne">Parisienne — romantik imzo</option>
-            <option value="Dancing Script">Dancing Script — tabiiy qo‘lyozma</option>
-            <option value="Alex Brush">Alex Brush — bezakli kalligrafiya</option>
-          </optgroup>
-          <optgroup label="Elegant serif">
-            <option value="Playfair Display">Playfair Display — hashamatli</option>
-            <option value="Cormorant Garamond">Cormorant Garamond — nafis</option>
-            <option value="Cinzel">Cinzel — klassik va tantanali</option>
-            <option value="Lora">Lora — yumshoq serif</option>
-          </optgroup>
-          <optgroup label="Zamonaviy">
-            <option value="Poppins">Poppins — zamonaviy</option>
-            <option value="Montserrat">Montserrat — geometrik</option>
-          </optgroup>
-        </select>
-        <span class="hint">Birinchi shrift yurakning chap tomonidagi ismlarga qo‘llanadi.</span>
-      </div>
-      <div class="field">
-        <label for="fontSelect2">Ikkinchi shrift</label>
-        <select id="fontSelect2">
-          <option value="Allura" selected>Allura — yengil va nozik</option>
-          <option value="Parisienne">Parisienne — romantik imzo</option>
-          <option value="Dancing Script">Dancing Script — tabiiy qo‘lyozma</option>
-          <option value="Alex Brush">Alex Brush — bezakli kalligrafiya</option>
-          <option value="Great Vibes">Great Vibes — nafis klassik</option>
-          <option value="Playfair Display">Playfair Display — hashamatli</option>
-          <option value="Cormorant Garamond">Cormorant Garamond — nafis</option>
-          <option value="Cinzel">Cinzel — klassik va tantanali</option>
-          <option value="Lora">Lora — yumshoq serif</option>
-          <option value="Poppins">Poppins — zamonaviy</option>
-          <option value="Montserrat">Montserrat — geometrik</option>
-        </select>
-        <span class="hint">Ikkinchi shrift yurakning o‘ng tomonidagi ismlarga qo‘llanadi.</span>
-      </div>
+      <div class="note">Har bir ism avtomatik ravishda turli romantik va elegant shriftlarda yoziladi. Shriftlar yurak bo‘ylab aralash joylashadi.</div>
 
       <div class="row-2">
         <div class="field">
@@ -674,16 +635,14 @@
     const TOTAL_P = HEART_COUNT + EXTRA_DUST;
     const BOKEH_COUNT = 68;
     const SLICE_COUNT = 54;
-    let FONT_STACK = '"Great Vibes", cursive';
-    let activeFontName = "Great Vibes";
+    const FONT_FAMILIES = ["Great Vibes", "Allura", "Parisienne", "Dancing Script", "Alex Brush", "Playfair Display", "Cormorant Garamond", "Cinzel", "Lora", "Poppins", "Montserrat"];
+    const FONT_STACK = '"Great Vibes", cursive';
 
     // ======== DOM ========
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d", { alpha: false });
     const nameInput = document.getElementById("nameInput");
     const paletteSelect = document.getElementById("paletteSelect");
-    const fontSelect = document.getElementById("fontSelect");
-    const fontSelect2 = document.getElementById("fontSelect2");
     const fpsSelect = document.getElementById("fpsSelect");
     const audioInput = document.getElementById("audioInput");
     const audioNameEl = document.getElementById("audioName");
@@ -906,8 +865,9 @@
       orbSprites = pal.colors.map((hex) => makeOrbSprite(hex, 64));
       sparkSprites = pal.colors.map((hex) => makeSparkSprite(hex, 72));
       coreAuraSprite = makeCoreAura(pal.colors[0], pal.colors[3]);
-      textSprites = pal.colors.map((hex) => makeTextSprite(currentName, hex, FONT_STACK))
-        .concat(pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + secondaryFontName + '", cursive')));
+      textSprites = FONT_FAMILIES.flatMap((family) =>
+        pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + family + '", cursive'))
+      );
     }
 
     // ======== PLUMP, ROUNDED 3D HEART GEOMETRY ========
@@ -1126,7 +1086,7 @@
           isHeart,
           isTextStamp,
           isSpark,
-          fontIdx: i % 2,
+          fontIdx: i % FONT_FAMILIES.length,
           sx: Math.cos(ang) * dist,
           sy: Math.sin(elev) * dist * 1.15 - 60,
           sz: Math.sin(ang) * dist * 0.85,
@@ -1177,12 +1137,20 @@
       return d > -3.5 && d < 3.5 ? Math.exp(-d * d) : 0;
     }
 
-    function getHeartbeat(t) {
-      const b1 = 0.145 * pulseBump(t, 4.52, 0.12) + 0.082 * pulseBump(t, 4.86, 0.105);
-      const b2 = 0.168 * pulseBump(t, 6.85, 0.125) + 0.095 * pulseBump(t, 7.21, 0.11);
-      const breath = t > 2.6 && t < 9.3 ? 0.022 * Math.sin((t - 2.6) * 2.15) : 0;
-      return 1.0 + breath + b1 + b2;
+    function getHeartbeat() { return 1.0; }
+
+    function findFocusPoint(fontIdx, preferredX) {
+      let best = heartTargets[0], bestScore = Infinity;
+      for (let i = fontIdx; i < HEART_COUNT; i += FONT_FAMILIES.length) {
+        const p = heartTargets[i];
+        const score = Math.abs(p.x - preferredX) + Math.abs(p.z + 95) * 0.65 + Math.abs(p.y + 10) * 0.18;
+        if (score < bestScore) { bestScore = score; best = p; }
+      }
+      return best;
     }
+
+    const FIRST_NAME_FOCUS = findFocusPoint(0, -135);
+    const SECOND_NAME_FOCUS = findFocusPoint(5, 135);
 
     function getCamera(t) {
       let zoom = 1.0, yaw = 0.0, pitch = 0.0;
@@ -1197,25 +1165,25 @@
         const u = easeInOutCubic((t - 2.8) / 1.55);
         // Oddiy ekran zoomi emas: kamera yurak sirtidagi yozuvga yaqinlashadi.
         zoom = lerp(0.98, 4.35, u);
-        focusX = lerp(0, -135, u);
-        focusY = lerp(-8, -24, u);
-        focusZ = lerp(145, 175, u);
+        focusX = lerp(0, FIRST_NAME_FOCUS.x, u);
+        focusY = lerp(-8, FIRST_NAME_FOCUS.y, u);
+        focusZ = lerp(145, FIRST_NAME_FOCUS.z, u);
         yaw = lerp(0.22, -0.12, u);
         pitch = lerp(0.04, -0.035, u);
       } else if (t < 5.3) {
         const u = easeInOutCubic((t - 4.35) / 0.95);
         zoom = lerp(4.35, 4.05, u);
-        focusX = -135;
-        focusY = lerp(-24, -24, u);
-        focusZ = lerp(175, 175, u);
+        focusX = FIRST_NAME_FOCUS.x;
+        focusY = FIRST_NAME_FOCUS.y;
+        focusZ = FIRST_NAME_FOCUS.z;
         yaw = lerp(-0.12, 0.10, u);
         pitch = lerp(-0.035, 0.025, u);
       } else if (t < 6.65) {
         const u = easeInOutCubic((t - 5.3) / 1.35);
         zoom = lerp(4.05, 0.90, u);
-        focusX = lerp(-135, 0, u);
-        focusY = lerp(-24, -8, u);
-        focusZ = lerp(175, 145, u);
+        focusX = lerp(FIRST_NAME_FOCUS.x, 0, u);
+        focusY = lerp(FIRST_NAME_FOCUS.y, -8, u);
+        focusZ = lerp(FIRST_NAME_FOCUS.z, 145, u);
         yaw = lerp(0.10, 0.36, u);
         pitch = lerp(0.025, 0.08, u);
       } else if (t < 7.6) {
@@ -1231,25 +1199,25 @@
       } else if (t < 8.55) {
         const u = easeInOutCubic((t - 7.6) / 0.95);
         zoom = lerp(1.06, 4.05, u);
-        focusX = lerp(0, 135, u);
-        focusY = lerp(-8, -24, u);
-        focusZ = lerp(145, 175, u);
+        focusX = lerp(0, SECOND_NAME_FOCUS.x, u);
+        focusY = lerp(-8, SECOND_NAME_FOCUS.y, u);
+        focusZ = lerp(145, SECOND_NAME_FOCUS.z, u);
         yaw = lerp(0.14, -0.12, u);
         pitch = lerp(0.03, -0.035, u);
       } else if (t < 9.2) {
         const u = easeInOutCubic((t - 8.55) / 0.65);
         zoom = lerp(4.05, 3.85, u);
-        focusX = 135;
-        focusY = -24;
-        focusZ = 175;
+        focusX = SECOND_NAME_FOCUS.x;
+        focusY = SECOND_NAME_FOCUS.y;
+        focusZ = SECOND_NAME_FOCUS.z;
         yaw = lerp(-0.12, 0.10, u);
         pitch = lerp(-0.035, 0.025, u);
       } else if (t < 10.2) {
         const u = easeInOutCubic((t - 9.2) / 1.0);
         zoom = lerp(3.85, 0.99, u);
-        focusX = lerp(135, 0, u);
-        focusY = lerp(-24, -8, u);
-        focusZ = lerp(175, 145, u);
+        focusX = lerp(SECOND_NAME_FOCUS.x, 0, u);
+        focusY = lerp(SECOND_NAME_FOCUS.y, -8, u);
+        focusZ = lerp(SECOND_NAME_FOCUS.z, 145, u);
         yaw = lerp(0.10, 0.0, u);
         pitch = lerp(0.025, 0.0, u);
       } else if (t < 11.2) {
@@ -1293,7 +1261,7 @@
       const sinY = Math.sin(cam.yaw);
       const cosP = Math.cos(cam.pitch);
       const sinP = Math.sin(cam.pitch);
-      const scaleBase = cam.zoom * (0.98 + 0.03 * Math.sin(t * 2.1));
+      const scaleBase = cam.zoom;
 
       // Back (+dz farther) -> Front (0 dz closest)
       const layers = [
@@ -1386,7 +1354,7 @@
     // ======== MAIN RENDER FRAME ========
     function render(t) {
       const pal = PALETTES[activePaletteKey];
-      const beat = getHeartbeat(t);
+      const beat = 1.0;
       const cam = getCamera(t);
 
       ctx.globalCompositeOperation = "source-over";
@@ -1411,13 +1379,9 @@
       // Soft core aura
       const auraFadeIn = smoothstep(0.3, 2.2, t);
       const auraFadeOut = 1 - smoothstep(12.6, 13.9, t);
-      const auraSize = 460 * cam.zoom * (1 + (beat - 1) * 1.9);
+      const auraSize = 460 * cam.zoom;
       ctx.globalAlpha = auraFadeIn * auraFadeOut * 0.72;
       ctx.drawImage(coreAuraSprite, CX - auraSize, CY - auraSize + 10, auraSize * 2, auraSize * 2);
-
-      // Heartbeat rings
-      drawPulseRing(t, 4.52, pal);
-      drawPulseRing(t, 6.85, pal);
 
       // Project particles
       const cosY = Math.cos(cam.yaw);
@@ -1452,10 +1416,9 @@
             z = lerp(szr, p.hz, u);
             alpha = smoothstep(0.0, 0.45, t) * lerp(0.35, 1.0, u);
           } else if (t < 9.15) {
-            const shimmer = Math.sin(t * 2.8 + p.twinklePhase) * 2.2;
-            x = p.hx * beat;
-            y = p.hy * beat + shimmer * 0.5;
-            z = p.hz * beat;
+            x = p.hx;
+            y = p.hy;
+            z = p.hz;
             alpha = 1.0;
           } else if (t < 12.6) {
             const st = 9.1 + p.delay * 0.62;
@@ -1754,32 +1717,9 @@
       }, 110);
     });
 
-    fontSelect.addEventListener("change", async () => {
-      activeFontName = fontSelect.value;
-      FONT_STACK = '"' + activeFontName + '", cursive';
-      setStatus("Birinchi shrift yuklanmoqda...");
-      try {
-        await document.fonts.load('italic 700 180px "' + activeFontName + '"');
-        await document.fonts.load('italic 700 180px "' + secondaryFontName + '"');
-        await document.fonts.ready;
-      } catch (_) {}
-      rebuildSprites();
-      buildCurvedNameAssets();
-      render(currentTime);
-      setStatus("Birinchi shrift: <strong>" + escapeHtml(activeFontName) + "</strong>.");
-    });
-
-    fontSelect2.addEventListener("change", async () => {
-      secondaryFontName = fontSelect2.value;
-      setStatus("Ikkinchi shrift yuklanmoqda...");
-      try {
-        await document.fonts.load('italic 700 180px "' + secondaryFontName + '"');
-        await document.fonts.ready;
-      } catch (_) {}
-      rebuildSprites();
-      render(currentTime);
-      setStatus("Ikkinchi shrift: <strong>" + escapeHtml(secondaryFontName) + "</strong>.");
-    });
+    Promise.all(FONT_FAMILIES.map((family) => document.fonts.load('italic 700 180px "' + family + '"')))
+      .then(() => { rebuildSprites(); render(currentTime); })
+      .catch(() => setStatus("Ayrim shriftlar internet mavjud bo‘lmagani uchun tizim shriftiga almashtirildi."));
 
     paletteSelect.addEventListener("change", () => {
       activePaletteKey = paletteSelect.value;
