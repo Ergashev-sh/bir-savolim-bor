@@ -1530,14 +1530,14 @@
         while (iCursor < TOTAL_P) {
           const p = particles[orderIdx[iCursor]];
           if (p.pz < 0) break;
-          drawParticle(p, morphTGlobal, dispTGlobal, stampVisibility);
+          drawParticle(p, morphTGlobal, dispTGlobal, stampVisibility, t);
           iCursor++;
         }
       }
 
       ctx.globalCompositeOperation = "lighter";
       for (; iCursor < TOTAL_P; iCursor++) {
-        drawParticle(particles[orderIdx[iCursor]], morphTGlobal, dispTGlobal, stampVisibility);
+        drawParticle(particles[orderIdx[iCursor]], morphTGlobal, dispTGlobal, stampVisibility, t);
       }
 
       // 3D yozuv ustidan sekin paydo bo‘ladi; mayda ismlar 18% ko‘rinishda qoladi.
@@ -1560,7 +1560,7 @@
       }
     }
 
-    function drawParticle(p, morphT, dispT, stampVisibility = 1) {
+    function drawParticle(p, morphT, dispT, stampVisibility = 1, t = 0) {
       if (p.pAlpha <= 0.015) return;
       const s = p.size * p.pScale;
       if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
@@ -1575,7 +1575,11 @@
         const spr = isBlurred ? blurredTextSprites[spriteIndex] : textSprites[spriteIndex];
         const aspect = spr.width / spr.height;
         // Yaqin kamerada har bir yozuv alohida o‘qiladigan bo‘lib kattalashadi.
-        const th = Math.max(12, s * 0.88);
+        const alivePhase = smoothstep(11.05, 11.55, t) * (1 - smoothstep(12.48, 12.62, t));
+        const pulse = 0.5 + 0.5 * Math.sin(t * (1.65 + p.twinkleFreq * 0.18) + p.twinklePhase);
+        const isHighlightStamp = p.twinklePhase < 0.72;
+        const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.13 : 1;
+        const th = Math.max(12, s * 0.88) * stampPulse;
         const tw = th * aspect;
         const pad = isBlurred ? 9 : 0;
         const dw = tw + pad * 2, dh = th + pad * 2;
@@ -1589,6 +1593,16 @@
           ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
         }
         ctx.drawImage(spr, dx, dy, dw, dh);
+        if (alivePhase > 0.02 && isHighlightStamp && pulse > 0.91 && !isBlurred) {
+          const glintAlpha = alivePhase * (pulse - 0.91) * 5.2 * stampVisibility;
+          const glintSize = Math.max(5, s * 0.42) * (0.82 + pulse * 0.22);
+          const glint = p.golden ? goldSparkSprite : sparkSprites[p.colorIdx];
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = glintAlpha * 0.72;
+          ctx.drawImage(glint, p.px - glintSize, p.py - glintSize, glintSize * 2, glintSize * 2);
+          ctx.restore();
+        }
         return;
       }
 
