@@ -1277,6 +1277,15 @@
       ctx.save();
       ctx.globalCompositeOperation = "source-over";
 
+      // Ism ortida yumshoq qoramtir halo: yozuvni uchqunlardan ajratib, chuqurlik beradi.
+      const shadow = ctx.createRadialGradient(CX, CY + 18, 70, CX, CY + 18, 520);
+      shadow.addColorStop(0, "rgba(0,0,0,0.58)");
+      shadow.addColorStop(0.48, "rgba(0,0,0,0.30)");
+      shadow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = effectiveAlpha * 0.9;
+      ctx.fillStyle = shadow;
+      ctx.fillRect(CX - 540, CY - 520, 1080, 1080);
+
       // Ism to‘liq yig‘ilgach (11.15s), bitta tor va yumshoq light sweep chapdan o‘ngga o‘tadi.
       // Asosiy yuzaning odatiy yorqinligi o‘zgarmaydi — faqat sweep chizig‘i qisqa muddat kuchayadi.
       const sweepActive = t >= 11.18 && t <= 12.18;
@@ -1434,6 +1443,7 @@
           z = p.hx * so + p.hz * co;
           alpha = smoothstep(0.2, 1.5, t) * (1 - smoothstep(12.9, 14.0, t)) * 0.56;
           if (t > 9.2 && t < 12.6) alpha *= 0.65;
+          if (t >= 11.8 && t < 12.65) alpha *= 0.12;
         } else {
           if (t < 2.8) {
             const localEnd = 1.65 + p.delay * 1.15;
@@ -1469,12 +1479,13 @@
             const dStart = 12.55 + (1 - edgeBias) * 0.32 + p.delay * 0.14;
             const u = clamp((t - dStart) / 1.25, 0, 1);
             const e = easeOutCubic(u);
-            // Yozuv mayda pushti/oltin uchqunlarga parchalanadi: yuqoriga va kamera tomon suzadi.
+            // Yozuv o‘ngdan chapga mayin shamol sweep bilan mayda uchqunlarga tarqaladi.
             const drift = easeOutCubic(u);
-            const lift = (150 + p.delay * 260) * drift;
-            x = p.nx + p.dx * drift * 0.78 + Math.sin(u * 4.2 + p.twinklePhase) * 22 * drift;
-            y = p.ny + (p.dy - 120) * drift - lift;
-            z = p.nz + p.dz * drift - 190 * drift;
+            const lift = (75 + p.delay * 150) * drift;
+            const windSweep = 520 * drift;
+            x = p.nx + p.dx * drift * 0.30 - windSweep + Math.sin(u * 4.2 + p.twinklePhase) * 30 * drift;
+            y = p.ny + (p.dy - 40) * drift - lift + Math.sin(u * 5.0 + p.twinklePhase) * 18 * drift;
+            z = p.nz + p.dz * drift * 0.35 - 110 * drift;
             alpha = (1 - smoothstep(0.62, 1.0, u)) * (p.isTextStamp ? 0.92 : 0.96);
           }
         }
@@ -1614,17 +1625,22 @@
       }
 
       const dispersingHeart = p.isHeart && dispT >= 0.05;
+      // Tarqalishda faqat taxminan 15–20 ta tanlangan nozik zarracha ko‘rinadi.
+      if (dispersingHeart && p.twinklePhase > 0.07) return;
+      const finalNameHold = t >= 11.8 && t < 12.65;
+      const decorativeScale = finalNameHold && !p.isHeart ? 0.30 : 1;
+      const drawSize = s * (dispersingHeart ? 0.30 : decorativeScale);
       const spr = dispersingHeart
         ? (p.golden ? goldSparkSprite : sparkSprites[p.colorIdx])
         : (p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx]);
       if (transitionBlurStrength > 0.025) {
         const trail = transitionBlurStrength * 0.72;
         ctx.globalAlpha *= 0.12 * trail;
-        ctx.drawImage(spr, p.px - s - 5.5 * trail, p.py - s + 2.2 * trail, s * 2, s * 2);
-        ctx.drawImage(spr, p.px - s - 2.8 * trail, p.py - s + 1.1 * trail, s * 2, s * 2);
+        ctx.drawImage(spr, p.px - drawSize - 5.5 * trail, p.py - drawSize + 2.2 * trail, drawSize * 2, drawSize * 2);
+        ctx.drawImage(spr, p.px - drawSize - 2.8 * trail, p.py - drawSize + 1.1 * trail, drawSize * 2, drawSize * 2);
         ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
       }
-      ctx.drawImage(spr, p.px - s, p.py - s, s * 2, s * 2);
+      ctx.drawImage(spr, p.px - drawSize, p.py - drawSize, drawSize * 2, drawSize * 2);
     }
 
     // ======== AUDIO PIPELINE ========
