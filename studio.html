@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Yurak &amp; Ism Video Generator (14s • 1080×1920)</title>
+  <style>
+    :root {
+      --bg-0: #060208;
+      --bg-1: #110615;
+      --panel: rgba(24, 10, 26, 0.84);
+      --panel-border: rgba(255, 130, 178, 0.24);
+      --pink: #ff5d9e;
+      --rose: #ff8fb8;
+      --gold: #f5ca7a;
+      --ivory: #fff3f8;
+      --muted: #b898aa;
+      --danger: #ff6b81;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 22% 18%, #260b24 0%, #0d0410 46%, #050207 100%);
+      color: var(--ivory);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1180px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(290px, 430px) minmax(300px, 1fr);
+      gap: 22px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 405px;
+      aspect-ratio: 9 / 16;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #07020a;
+      border: 1px solid rgba(255, 150, 190, 0.3);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(245, 202, 122, 0.14) inset,
+        0 0 42px rgba(255, 93, 158, 0.14);
+    }
+
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #07020a;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      background: rgba(10, 3, 14, 0.68);
+      border: 1px solid rgba(255, 158, 194, 0.28);
+      color: var(--ivory);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .badge.gold {
+      border-color: rgba(245, 202, 122, 0.38);
+      color: var(--gold);
+    }
+
+    .hud-rec {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(26, 6, 16, 0.85);
+      border: 1px solid rgba(255, 93, 158, 0.55);
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .hud-rec.active {
+      display: inline-flex;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff477e;
+      animation: pulseDot 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { opacity: 0.45; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+
+    .timeline-bar {
+      width: 100%;
+      max-width: 405px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scrubber {
+      width: 100%;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,93,158,0.28), rgba(245,202,122,0.28));
+      outline: none;
+      cursor: pointer;
+    }
+
+    .scrubber::-webkit-slider-thumb {
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      border: 2px solid #160717;
+      box-shadow: 0 0 10px rgba(255, 93, 158, 0.65);
+      cursor: pointer;
+    }
+
+    .scrubber::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      border: 2px solid #160717;
+      cursor: pointer;
+    }
+
+    .time-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+    }
+
+    .title-row h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(100deg, #fff5f9 0%, #ff9ec4 52%, #f5ca7a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+
+    .title-row p {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: var(--rose);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field label span.hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 143, 184, 0.28);
+      background: rgba(12, 5, 16, 0.78);
+      color: var(--ivory);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255, 93, 158, 0.16);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .audio-box {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(245, 202, 122, 0.36);
+      background: rgba(15, 6, 18, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(245, 202, 122, 0.14);
+      border: 1px solid rgba(245, 202, 122, 0.42);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .file-btn:hover {
+      background: rgba(245, 202, 122, 0.22);
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .audio-name {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid rgba(255, 107, 129, 0.4);
+      color: var(--danger);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-clear.show {
+      display: inline-block;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.18s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    button.btn:active {
+      transform: scale(0.98);
+    }
+
+    button.btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-play {
+      background: rgba(255, 93, 158, 0.18);
+      border: 1px solid rgba(255, 93, 158, 0.48);
+      color: var(--ivory);
+    }
+
+    .btn-pause {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--ivory);
+    }
+
+    .btn-export {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 15px;
+      background: linear-gradient(110deg, #ff4b8b 0%, #ff7fa8 50%, #f5ca7a 100%);
+      color: #160512;
+      box-shadow: 0 10px 28px rgba(255, 75, 139, 0.34);
+    }
+
+    .btn-cancel {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 13px;
+      background: rgba(255, 107, 129, 0.15);
+      border: 1px solid rgba(255, 107, 129, 0.45);
+      color: #ff99a8;
+      display: none;
+    }
+
+    .btn-cancel.show {
+      display: inline-flex;
+    }
+
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-wrap.show {
+      display: flex;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), var(--gold));
+      transition: width 0.1s linear;
+    }
+
+    .status-box {
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(12, 5, 16, 0.7);
+      border: 1px solid rgba(255, 150, 190, 0.18);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-box a.dl-link {
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .phases-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .phase-chip {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 150, 190, 0.15);
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.25;
+      transition: all 0.2s ease;
+    }
+
+    .phase-chip strong {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ivory);
+      margin-bottom: 1px;
+    }
+
+    .phase-chip.active {
+      border-color: rgba(255, 93, 158, 0.65);
+      background: rgba(255, 93, 158, 0.16);
+      color: var(--gold);
+    }
+
+    .note {
+      font-size: 11px;
+      color: #9e7f91;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 16px;
+      }
+      .phone-frame, .timeline-bar {
+        max-width: 340px;
+      }
+      .panel {
+        padding: 18px;
+      }
+      .phases-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Left: 1080x1920 9:16 Stage -->
+    <div class="stage-wrap">
+      <div class="phone-frame">
+        <canvas id="stage" width="1080" height="1920"></canvas>
+        <div class="hud-top">
+          <div class="badge" id="phaseBadge">Yig‘ilish</div>
+          <div class="badge gold" id="fpsBadge">FPS: --</div>
+        </div>
+        <div class="hud-rec" id="recIndicator">
+          <span class="rec-dot"></span>
+          <span id="recLabel">Yozilmoqda... 0.0s</span>
+        </div>
+      </div>
+
+      <div class="timeline-bar">
+        <input id="scrubber" class="scrubber" type="range" min="0" max="14" step="0.02" value="0" aria-label="Animatsiya vaqti" />
+        <div class="time-meta">
+          <span id="timeNow">0.00 s</span>
+          <span>1080 × 1920 • 14.00 s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Controls -->
+    <div class="panel">
+      <div class="title-row">
+        <h1>3D Yurak &amp; Ism Generator</h1>
+        <p>14 soniyali to‘la hajmli 3D yurak, ikkita yurak urishi, silliq kamera zoom in/out va oxirida egilgan 3D <em>Monotype Corsiva</em> ism animatsiyasi.</p>
+      </div>
+
+      <div class="field">
+        <label for="nameInput">
+          Ism yoki juftlik nomi
+          <span class="hint">Masalan: Ism, Malika, Ali &amp; Laylo</span>
+        </label>
+        <input id="nameInput" type="text" value="Ism" maxlength="28" placeholder="Ism kiriting..." />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="paletteSelect">Rang mavzusi</label>
+          <select id="paletteSelect">
+            <option value="rosegold" selected>Pushti &amp; Oltin</option>
+            <option value="crimson">Qizil &amp; Yoqut</option>
+            <option value="blossom">Oq-Pushti &amp; Marvarid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fpsSelect">Eksport FPS</label>
+          <select id="fpsSelect">
+            <option value="30" selected>30 FPS (barqaror)</option>
+            <option value="60">60 FPS (yuqori)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="audio-box">
+        <div class="audio-top">
+          <label class="file-btn">
+            <span>♫ Musiqa tanlash</span>
+            <input id="audioInput" type="file" accept="audio/*" />
+          </label>
+          <span class="audio-name" id="audioName">Musiqa tanlanmagan (ixtiyoriy)</span>
+          <button type="button" class="btn-clear" id="clearAudioBtn">O‘chirish</button>
+        </div>
+        <div class="row-2" style="align-items:center;">
+          <div class="field" style="gap:4px;">
+            <label for="audioOffset" style="font-size:11px;">Musiqa boshlash soniyasi</label>
+            <input id="audioOffset" type="number" min="0" max="600" step="0.5" value="0" />
+          </div>
+          <div class="field" style="gap:4px;">
+            <label for="volumeRange" style="font-size:11px;">Ovoz balandligi (<span id="volLabel">90%</span>)</label>
+            <input id="volumeRange" class="scrubber" type="range" min="0" max="1" step="0.05" value="0.9" />
+          </div>
+        </div>
+      </div>
+
+      <div class="phases-list" id="phaseChips">
+        <div class="phase-chip active" data-p="0"><strong>0–2.8s</strong>Yig‘ilish</div>
+        <div class="phase-chip" data-p="1"><strong>2.8–5.2s</strong>Zoom+1-urish</div>
+        <div class="phase-chip" data-p="2"><strong>5.2–7.5s</strong>Zoom+2-urish</div>
+        <div class="phase-chip" data-p="3"><strong>7.5–12.6s</strong>3D Ism</div>
+        <div class="phase-chip" data-p="4"><strong>12.6–14s</strong>Tarqalish</div>
+      </div>
+
+      <div class="btn-grid">
+        <button type="button" class="btn btn-play" id="replayBtn">↻ Ijro / Qayta boshlash</button>
+        <button type="button" class="btn btn-pause" id="pauseBtn">❚❚ To‘xtatish</button>
+      </div>
+
+      <button type="button" class="btn btn-export" id="exportBtn">⬇ Video yuklab olish (1080×1920 • 14s)</button>
+      <button type="button" class="btn btn-cancel" id="cancelExportBtn">✕ Eksportni bekor qilish</button>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="time-meta">
+          <span id="progressText">Tayyorlanmoqda...</span>
+          <span id="codecText">MP4/WebM</span>
+        </div>
+      </div>
+
+      <div class="status-box" id="statusBox">
+        <span id="statusText">Tayyor. Ko‘rish uchun <strong>Space</strong>, qayta boshlash uchun <strong>R</strong> bosing.</span>
+      </div>
+
+      <div class="note">
+        Format: brauzeringiz qo‘llab-quvvatlasa avtomatik <strong>MP4 (H.264)</strong>, aks holda <strong>WebM</strong> formatida yuklanadi. Yuqori FPS uchun tayyor radial-gradient sprite texnologiyasi ishlatilgan.
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioEl" preload="auto" style="display:none;"></audio>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ======== CONSTANTS ========
+    const W = 1080;
+    const H = 1920;
+    const CX = W * 0.5;
+    const CY = H * 0.49;
+    const DURATION = 14.0;
+    const FOV = 1050;
+    const HEART_COUNT = 1350;
+    const EXTRA_DUST = 240;
+    const TOTAL_P = HEART_COUNT + EXTRA_DUST;
+    const BOKEH_COUNT = 68;
+    const SLICE_COUNT = 54;
+    const FONT_STACK = '"Monotype Corsiva", "Apple Chancery", "Edwardian Script ITC", "Brush Script MT", "Segoe Script", cursive';
+
+    // ======== DOM ========
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const nameInput = document.getElementById("nameInput");
+    const paletteSelect = document.getElementById("paletteSelect");
+    const fpsSelect = document.getElementById("fpsSelect");
+    const audioInput = document.getElementById("audioInput");
+    const audioNameEl = document.getElementById("audioName");
+    const clearAudioBtn = document.getElementById("clearAudioBtn");
+    const audioOffsetInput = document.getElementById("audioOffset");
+    const volumeRange = document.getElementById("volumeRange");
+    const volLabel = document.getElementById("volLabel");
+    const scrubber = document.getElementById("scrubber");
+    const timeNowEl = document.getElementById("timeNow");
+    const phaseBadge = document.getElementById("phaseBadge");
+    const fpsBadge = document.getElementById("fpsBadge");
+    const replayBtn = document.getElementById("replayBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const cancelExportBtn = document.getElementById("cancelExportBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const codecText = document.getElementById("codecText");
+    const statusText = document.getElementById("statusText");
+    const recIndicator = document.getElementById("recIndicator");
+    const recLabel = document.getElementById("recLabel");
+    const audioEl = document.getElementById("audioEl");
+    const phaseChips = Array.from(document.querySelectorAll(".phase-chip"));
+
+    // ======== PALETTES ========
+    const PALETTES = {
+      rosegold: {
+        bgTop: "#1f081c",
+        bgMid: "#0d0311",
+        bgBot: "#040107",
+        aura: "rgba(255, 86, 150, 0.25)",
+        auraGold: "rgba(245, 200, 120, 0.16)",
+        colors: ["#ff4f94", "#ff7eb2", "#ffb4cf", "#f6cd7c", "#fff0f6"],
+        faceGrad: ["#fff7fb", "#ffc7dc", "#f7ce83"],
+        sideTop: "#c94c82",
+        sideMid: "#8d2656",
+        sideDeep: "#43102d",
+        ring: "rgba(255, 165, 198, "
+      },
+      crimson: {
+        bgTop: "#24060d",
+        bgMid: "#100208",
+        bgBot: "#050104",
+        aura: "rgba(255, 52, 86, 0.28)",
+        auraGold: "rgba(255, 192, 110, 0.14)",
+        colors: ["#ff2a5f", "#ff5f7e", "#ff9fb3", "#ffd08a", "#fff2f4"],
+        faceGrad: ["#fff5f6", "#ff9db0", "#ffd187"],
+        sideTop: "#b81d45",
+        sideMid: "#7a0e2c",
+        sideDeep: "#380414",
+        ring: "rgba(255, 110, 140, "
+      },
+      blossom: {
+        bgTop: "#1a0b21",
+        bgMid: "#0c0514",
+        bgBot: "#040208",
+        aura: "rgba(255, 140, 200, 0.22)",
+        auraGold: "rgba(218, 192, 255, 0.16)",
+        colors: ["#ff9ad2", "#ffc4e4", "#ffeaf5", "#f6d79f", "#d7c3ff"],
+        faceGrad: ["#ffffff", "#ffd8ef", "#f8dfa6"],
+        sideTop: "#c574a8",
+        sideMid: "#7b4174",
+        sideDeep: "#351738",
+        ring: "rgba(255, 200, 232, "
+      }
+    };
+
+    let activePaletteKey = "rosegold";
+    let currentName = "Ism";
+
+    // ======== MATH & EASING ========
+    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInCubic = (t) => t * t * t;
+    const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+
+    let rngSeed = 20270101;
+    function seedRng(s) { rngSeed = s >>> 0; }
+    function rand() {
+      rngSeed = (rngSeed * 1664525 + 1013904223) >>> 0;
+      return rngSeed / 4294967296;
+    }
+
+    // ======== BAKED BACKGROUND ========
+    const bgCanvas = document.createElement("canvas");
+    bgCanvas.width = W;
+    bgCanvas.height = H;
+    const bgCtx = bgCanvas.getContext("2d");
+
+    function bakeBackground() {
+      const pal = PALETTES[activePaletteKey];
+      const g = bgCtx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, pal.bgTop);
+      g.addColorStop(0.52, pal.bgMid);
+      g.addColorStop(1, pal.bgBot);
+      bgCtx.fillStyle = g;
+      bgCtx.fillRect(0, 0, W, H);
+
+      const rg1 = bgCtx.createRadialGradient(CX, CY - 30, 40, CX, CY - 30, 760);
+      rg1.addColorStop(0, pal.aura);
+      rg1.addColorStop(0.45, pal.auraGold);
+      rg1.addColorStop(1, "rgba(0,0,0,0)");
+      bgCtx.fillStyle = rg1;
+      bgCtx.fillRect(0, 0, W, H);
+
+      const vig = bgCtx.createRadialGradient(CX, CY, 340, CX, CY, 1180);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(2,0,5,0.68)");
+      bgCtx.fillStyle = vig;
+      bgCtx.fillRect(0, 0, W, H);
+    }
+
+    // ======== SPRITE CACHES ========
+    let orbSprites = [];
+    let coreAuraSprite = null;
+    let sparkSprites = [];
+    let textSprites = [];
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.replace("#", ""), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function makeOrbSprite(hex, size = 64) {
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const gctx = c.getContext("2d");
+      const [r, g, b] = hexToRgb(hex);
+      const half = size * 0.5;
+      const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0.0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.18, `rgba(${r},${g},${b},0.96)`);
+      grad.addColorStop(0.48, `rgba(${r},${g},${b},0.34)`);
+      grad.addColorStop(1.0, `rgba(${r},${g},${b},0)`);
+      gctx.fillStyle = grad;
+      gctx.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function makeSparkSprite(hex, size = 72) {
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const gctx = c.getContext("2d");
+      const [r, g, b] = hexToRgb(hex);
+      const h = size * 0.5;
+      const glow = gctx.createRadialGradient(h, h, 0, h, h, h * 0.72);
+      glow.addColorStop(0, "rgba(255,255,255,0.98)");
+      glow.addColorStop(0.28, `rgba(${r},${g},${b},0.55)`);
+      glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      gctx.fillStyle = glow;
+      gctx.fillRect(0, 0, size, size);
+
+      gctx.fillStyle = "rgba(255,255,255,0.92)";
+      gctx.beginPath();
+      gctx.moveTo(h, 4);
+      gctx.quadraticCurveTo(h + 2.5, h - 2.5, size - 4, h);
+      gctx.quadraticCurveTo(h + 2.5, h + 2.5, h, size - 4);
+      gctx.quadraticCurveTo(h - 2.5, h + 2.5, 4, h);
+      gctx.quadraticCurveTo(h - 2.5, h - 2.5, h, 4);
+      gctx.closePath();
+      gctx.fill();
+      return c;
+    }
+
+    function makeCoreAura(hex1, hex2) {
+      const size = 512;
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const gctx = c.getContext("2d");
+      const [r1, g1, b1] = hexToRgb(hex1);
+      const [r2, g2, b2] = hexToRgb(hex2);
+      const h = size * 0.5;
+      const gr = gctx.createRadialGradient(h, h, 10, h, h, h);
+      gr.addColorStop(0.0, "rgba(255,248,252,0.52)");
+      gr.addColorStop(0.26, `rgba(${r1},${g1},${b1},0.34)`);
+      gr.addColorStop(0.58, `rgba(${r2},${g2},${b2},0.12)`);
+      gr.addColorStop(1.0, "rgba(0,0,0,0)");
+      gctx.fillStyle = gr;
+      gctx.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function makeTextSprite(label, hex) {
+      const clean = (label || "Ism").trim() || "Ism";
+      const displayLabel = clean.length > 10 ? clean.slice(0, 10) : clean;
+      const fontSize = displayLabel.length <= 4 ? 30 : displayLabel.length <= 7 ? 24 : 19;
+      const tc = document.createElement("canvas");
+      const tmp = tc.getContext("2d");
+      tmp.font = `italic 600 ${fontSize}px ${FONT_STACK}`;
+      const tw = Math.ceil(tmp.measureText(displayLabel).width);
+      tc.width = Math.max(64, tw + 24);
+      tc.height = Math.max(44, fontSize + 22);
+      const tctx = tc.getContext("2d");
+      tctx.font = `italic 600 ${fontSize}px ${FONT_STACK}`;
+      tctx.textAlign = "center";
+      tctx.textBaseline = "middle";
+      const [r, g, b] = hexToRgb(hex);
+      tctx.lineWidth = 6;
+      tctx.strokeStyle = `rgba(${r},${g},${b},0.22)`;
+      tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
+      tctx.lineWidth = 2.5;
+      tctx.strokeStyle = `rgba(${r},${g},${b},0.52)`;
+      tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
+      tctx.fillStyle = "#fff7fb";
+      tctx.fillText(displayLabel, tc.width * 0.5, tc.height * 0.5);
+      return tc;
+    }
+
+    function rebuildSprites() {
+      const pal = PALETTES[activePaletteKey];
+      orbSprites = pal.colors.map((hex) => makeOrbSprite(hex, 64));
+      sparkSprites = pal.colors.map((hex) => makeSparkSprite(hex, 72));
+      coreAuraSprite = makeCoreAura(pal.colors[0], pal.colors[3]);
+      textSprites = pal.colors.map((hex) => makeTextSprite(currentName, hex));
+    }
+
+    // ======== PLUMP, ROUNDED 3D HEART GEOMETRY ========
+    function heartPoint2D(t) {
+      const st = Math.sin(t);
+      const x = 15.2 * (st * st * st) + 1.15 * st;
+      const y =
+        13.2 * Math.cos(t) -
+        4.05 * Math.cos(2 * t) -
+        1.45 * Math.cos(3 * t) -
+        0.48 * Math.cos(4 * t) +
+        1.65;
+      return [x / 16.4, y / 15.6];
+    }
+
+    function buildHeartTargets(count) {
+      seedRng(771234);
+      const targets = new Array(count);
+      const scaleX = 338;
+      const scaleY = 332;
+      const scaleZ = 225;
+
+      const rimCount = Math.floor(count * 0.28);
+      const shellCount = Math.floor(count * 0.56);
+      const golden = Math.PI * (3 - Math.sqrt(5));
+
+      for (let i = 0; i < count; i++) {
+        let hx, hy, hz;
+        if (i < rimCount) {
+          const t = (i / rimCount) * Math.PI * 2 + (rand() - 0.5) * 0.03;
+          const [px, py] = heartPoint2D(t);
+          const rr = 0.96 + rand() * 0.05;
+          hx = px * rr * scaleX;
+          hy = -py * rr * scaleY;
+          hz = (rand() - 0.5) * 46;
+        } else if (i < rimCount + shellCount) {
+          const k = i - rimCount;
+          const t = (k * golden * 19.0) % (Math.PI * 2);
+          const u = (k + 0.5) / shellCount;
+          const lat = Math.acos(1 - 2 * u);
+          const side = k % 2 === 0 ? 1 : -1;
+          const r = 0.12 + 0.88 * Math.pow(Math.sin(lat), 0.72);
+          const [px, py] = heartPoint2D(t);
+          const belly = 1.0 + 0.16 * Math.max(0, py + 0.25);
+          const dome = Math.sqrt(Math.max(0, 1 - Math.pow(r, 2.05))) * belly;
+          hx = px * r * scaleX;
+          hy = -py * r * scaleY;
+          hz = side * dome * scaleZ * (0.94 + rand() * 0.12);
+        } else {
+          const t = rand() * Math.PI * 2;
+          const r = 0.1 + 0.8 * Math.pow(rand(), 0.58);
+          const [px, py] = heartPoint2D(t);
+          const dome = Math.sqrt(Math.max(0, 1 - r * r));
+          hx = px * r * scaleX;
+          hy = -py * r * scaleY;
+          hz = (rand() * 2 - 1) * dome * scaleZ * 0.82;
+        }
+        targets[i] = { x: hx, y: hy, z: hz };
+      }
+      return targets;
+    }
+
+    // ======== CURVED 3D EXTRUDED "MONOTYPE CORSIVA" NAME ========
+    const nameTex = {
+      width: 940,
+      height: 460,
+      front: document.createElement("canvas"),
+      sideTop: document.createElement("canvas"),
+      sideMid: document.createElement("canvas"),
+      sideDeep: document.createElement("canvas"),
+      targets: []
+    };
+
+    function splitNameLines(raw) {
+      const txt = (raw || "Ism").trim() || "Ism";
+      if (txt.includes("&") && txt.length > 9) {
+        const idx = txt.indexOf("&");
+        const left = txt.slice(0, idx).trim();
+        const right = txt.slice(idx + 1).trim();
+        if (left && right) return [left + " &", right];
+      }
+      if (txt.length > 15 && txt.includes(" ")) {
+        const mid = Math.floor(txt.length / 2);
+        let best = -1, bestDist = 999;
+        for (let i = 0; i < txt.length; i++) {
+          if (txt[i] === " " && Math.abs(i - mid) < bestDist) {
+            best = i; bestDist = Math.abs(i - mid);
+          }
+        }
+        if (best > 0) return [txt.slice(0, best).trim(), txt.slice(best + 1).trim()];
+      }
+      return [txt];
+    }
+
+    function buildCurvedNameAssets() {
+      const pal = PALETTES[activePaletteKey];
+      const nw = nameTex.width;
+      const nh = nameTex.height;
+      const lines = splitNameLines(currentName);
+
+      const probe = document.createElement("canvas");
+      probe.width = nw; probe.height = nh;
+      const pctx = probe.getContext("2d");
+      let fontSize = lines.length > 1 ? 156 : 210;
+      const maxWidth = nw - 96;
+      while (fontSize > 66) {
+        pctx.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
+        const widest = Math.max(...lines.map((ln) => pctx.measureText(ln).width));
+        if (widest <= maxWidth) break;
+        fontSize -= 4;
+      }
+
+      const lineH = fontSize * 1.12;
+      const startY = nh * 0.5 - ((lines.length - 1) * lineH) * 0.5;
+
+      function paintMaskLayer(cvs, fillStyle, strokeStyle, strokeW) {
+        cvs.width = nw; cvs.height = nh;
+        const c = cvs.getContext("2d");
+        c.clearRect(0, 0, nw, nh);
+        c.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.lineJoin = "round";
+        for (let i = 0; i < lines.length; i++) {
+          const ly = startY + i * lineH;
+          if (strokeStyle && strokeW > 0) {
+            c.strokeStyle = strokeStyle;
+            c.lineWidth = strokeW;
+            c.strokeText(lines[i], nw * 0.5, ly);
+          }
+          c.fillStyle = fillStyle;
+          c.fillText(lines[i], nw * 0.5, ly);
+        }
+      }
+
+      const fg = pctx.createLinearGradient(0, startY - fontSize * 0.65, 0, startY + (lines.length - 1) * lineH + fontSize * 0.65);
+      fg.addColorStop(0.0, pal.faceGrad[0]);
+      fg.addColorStop(0.48, pal.faceGrad[1]);
+      fg.addColorStop(1.0, pal.faceGrad[2]);
+
+      paintMaskLayer(nameTex.front, fg, "rgba(255,255,255,0.45)", 2.2);
+      paintMaskLayer(nameTex.sideTop, pal.sideTop, pal.sideTop, 3.0);
+      paintMaskLayer(nameTex.sideMid, pal.sideMid, pal.sideMid, 3.5);
+      paintMaskLayer(nameTex.sideDeep, pal.sideDeep, pal.sideDeep, 4.0);
+
+      const maskCtx = nameTex.front.getContext("2d");
+      const img = maskCtx.getImageData(0, 0, nw, nh).data;
+      const solidPts = [];
+      const edgePts = [];
+      const step = 4;
+      for (let y = 4; y < nh - 4; y += step) {
+        for (let x = 4; x < nw - 4; x += step) {
+          const a = img[(y * nw + x) * 4 + 3];
+          if (a > 110) {
+            const aL = img[(y * nw + (x - step)) * 4 + 3];
+            const aR = img[(y * nw + (x + step)) * 4 + 3];
+            const aU = img[((y - step) * nw + x) * 4 + 3];
+            const aD = img[((y + step) * nw + x) * 4 + 3];
+            const tx = x - nw * 0.5;
+            const ty = y - nh * 0.5;
+            if (aL < 90 || aR < 90 || aU < 90 || aD < 90) {
+              edgePts.push([tx, ty]);
+            } else {
+              solidPts.push([tx, ty]);
+            }
+          }
+        }
+      }
+
+      // Convex 3D cylindrical curve: center closer (-65 z), edges curving back (+100 z)
+      seedRng(884211);
+      const targets = new Array(HEART_COUNT);
+      const fallback = edgePts.length > 0 ? edgePts : (solidPts.length > 0 ? solidPts : [[0, 0]]);
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const useEdge = i < HEART_COUNT * 0.58 && edgePts.length > 0;
+        const src = useEdge ? edgePts : (solidPts.length > 0 ? solidPts : fallback);
+        const p = src[Math.floor(rand() * src.length)];
+        const normX = p[0] / (nw * 0.45);
+        const arcZ = normX * normX * 165 - 65 + (rand() - 0.5) * 20;
+        const arcY = p[1] - (1 - normX * normX) * 24;
+        targets[i] = { x: p[0], y: arcY, z: arcZ };
+      }
+      nameTex.targets = targets;
+    }
+
+    // ======== PARTICLES & BOKEH ========
+    let particles = [];
+    const orderIdx = new Int32Array(TOTAL_P);
+    const sortByDepthDesc = (a, b) => particles[b].pz - particles[a].pz;
+    let bokeh = [];
+    const heartTargets = buildHeartTargets(HEART_COUNT);
+
+    function initParticles() {
+      seedRng(12042027);
+      particles = new Array(TOTAL_P);
+      for (let i = 0; i < TOTAL_P; i++) {
+        const isHeart = i < HEART_COUNT;
+        const isTextStamp = isHeart && i % 9 === 0;
+        const isSpark = !isTextStamp && rand() < (isHeart ? 0.14 : 0.35);
+
+        const ang = rand() * Math.PI * 2;
+        const elev = (rand() - 0.5) * Math.PI;
+        const dist = isHeart ? 560 + rand() * 760 : 280 + rand() * 520;
+        const dAng = rand() * Math.PI * 2;
+        const dSpd = 180 + rand() * 540;
+
+        const ht = isHeart
+          ? heartTargets[i]
+          : {
+              x: Math.cos(ang) * Math.cos(elev) * dist,
+              y: Math.sin(elev) * dist * 0.9,
+              z: Math.sin(ang) * Math.cos(elev) * dist * 0.65
+            };
+
+        particles[i] = {
+          isHeart,
+          isTextStamp,
+          isSpark,
+          sx: Math.cos(ang) * dist,
+          sy: Math.sin(elev) * dist * 1.15 - 60,
+          sz: Math.sin(ang) * dist * 0.85,
+          hx: ht.x, hy: ht.y, hz: ht.z,
+          nx: 0, ny: 0, nz: 0,
+          dx: Math.cos(dAng) * dSpd,
+          dy: -240 - rand() * 480 + Math.sin(dAng) * 140,
+          dz: (rand() - 0.5) * 480,
+          colorIdx: Math.floor(rand() * 5),
+          size: isTextStamp ? (36 + rand() * 18) : isSpark ? (22 + rand() * 20) : (isHeart ? 11 + rand() * 17 : 8 + rand() * 16),
+          delay: rand(),
+          twinkleFreq: 2.2 + rand() * 4.2,
+          twinklePhase: rand() * Math.PI * 2,
+          swirlDir: rand() < 0.5 ? -1 : 1,
+          px: 0, py: 0, pz: 0, pScale: 1, pAlpha: 0
+        };
+        orderIdx[i] = i;
+      }
+
+      bokeh = new Array(BOKEH_COUNT);
+      for (let i = 0; i < BOKEH_COUNT; i++) {
+        bokeh[i] = {
+          x: (rand() - 0.5) * W * 1.25,
+          y: (rand() - 0.5) * H * 1.15,
+          z: 200 + rand() * 900,
+          size: 28 + rand() * 78,
+          alpha: 0.05 + rand() * 0.14,
+          colorIdx: Math.floor(rand() * 5),
+          vy: -12 - rand() * 24,
+          phase: rand() * Math.PI * 2
+        };
+      }
+      applyNameTargets();
+    }
+
+    function applyNameTargets() {
+      const nt = nameTex.targets;
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const p = particles[i];
+        const t = nt[i];
+        p.nx = t.x; p.ny = t.y; p.nz = t.z;
+      }
+    }
+
+    // ======== HEARTBEAT & CAMERA (14.0s) ========
+    function pulseBump(t, center, width) {
+      const d = (t - center) / width;
+      return d > -3.5 && d < 3.5 ? Math.exp(-d * d) : 0;
+    }
+
+    function getHeartbeat(t) {
+      const b1 = 0.145 * pulseBump(t, 4.52, 0.12) + 0.082 * pulseBump(t, 4.86, 0.105);
+      const b2 = 0.168 * pulseBump(t, 6.85, 0.125) + 0.095 * pulseBump(t, 7.21, 0.11);
+      const breath = t > 2.6 && t < 9.3 ? 0.022 * Math.sin((t - 2.6) * 2.15) : 0;
+      return 1.0 + breath + b1 + b2;
+    }
+
+    function getCamera(t) {
+      let zoom = 1.0, yaw = 0.0, pitch = 0.0;
+      if (t < 2.8) {
+        const u = easeOutCubic(t / 2.8);
+        zoom = lerp(0.72, 0.98, u);
+        yaw = lerp(-0.55, 0.22, u);
+        pitch = lerp(0.14, 0.04, u);
+      } else if (t < 4.35) {
+        const u = easeInOutCubic((t - 2.8) / 1.55);
+        zoom = lerp(0.98, 1.24, u);
+        yaw = lerp(0.22, -0.18, u);
+        pitch = lerp(0.04, -0.05, u);
+      } else if (t < 5.3) {
+        const u = easeInOutCubic((t - 4.35) / 0.95);
+        zoom = lerp(1.24, 1.18, u);
+        yaw = lerp(-0.18, 0.06, u);
+        pitch = lerp(-0.05, 0.02, u);
+      } else if (t < 6.65) {
+        const u = easeInOutCubic((t - 5.3) / 1.35);
+        zoom = lerp(1.18, 0.90, u);
+        yaw = lerp(0.06, 0.36, u);
+        pitch = lerp(0.02, 0.08, u);
+      } else if (t < 7.6) {
+        const u = easeInOutCubic((t - 6.65) / 0.95);
+        zoom = lerp(0.90, 1.06, u);
+        yaw = lerp(0.36, 0.14, u);
+        pitch = lerp(0.08, 0.03, u);
+      } else if (t < 9.2) {
+        const u = easeInOutCubic((t - 7.6) / 1.6);
+        zoom = lerp(1.06, 1.08, u);
+        yaw = lerp(0.14, 0.0, u);
+        pitch = lerp(0.03, 0.0, u);
+      } else if (t < 11.2) {
+        const u = easeInOutCubic((t - 9.2) / 2.0);
+        zoom = lerp(1.08, 0.99, u);
+        yaw = Math.sin(u * Math.PI) * -0.10;
+        pitch = Math.sin(u * Math.PI) * -0.04;
+      } else if (t < 12.6) {
+        const u = easeInOutCubic((t - 11.2) / 1.4);
+        zoom = lerp(0.99, 1.07, u);
+        yaw = Math.sin(u * Math.PI * 1.15) * 0.12;
+        pitch = Math.sin(u * Math.PI) * 0.03;
+      } else {
+        const u = easeInCubic((t - 12.6) / 1.4);
+        zoom = lerp(1.07, 1.18, u);
+        yaw = lerp(0.02, -0.14, u);
+        pitch = lerp(0.0, -0.08, u);
+      }
+      return { zoom, yaw, pitch };
+    }
+
+    function getPhaseInfo(t) {
+      if (t < 2.8) return { idx: 0, label: "Yig‘ilish" };
+      if (t < 5.2) return { idx: 1, label: "Zoom In • 1-urish" };
+      if (t < 7.5) return { idx: 2, label: "Zoom Out • 2-urish" };
+      if (t < 9.2) return { idx: 3, label: "Markazga qaytish" };
+      if (t < 11.2) return { idx: 3, label: "3D Ism shakllanishi" };
+      if (t < 12.6) return { idx: 3, label: "3D Ism porlashi" };
+      return { idx: 4, label: "Tarqalish" };
+    }
+
+    // ======== DRAW CONVEX CURVED 3D EXTRUDED NAME ========
+    function drawCurvedExtrudedName(t, cam, alpha) {
+      if (alpha <= 0.01) return;
+
+      const nw = nameTex.width;
+      const nh = nameTex.height;
+      const sliceW = nw / SLICE_COUNT;
+      const curveAmount = 165;
+      const arcLift = 26;
+      const dispFactor = t > 12.6 ? smoothstep(12.6, 13.45, t) : 0;
+      const effectiveAlpha = alpha * (1 - dispFactor);
+      if (effectiveAlpha <= 0.01) return;
+
+      const cosY = Math.cos(cam.yaw);
+      const sinY = Math.sin(cam.yaw);
+      const cosP = Math.cos(cam.pitch);
+      const sinP = Math.sin(cam.pitch);
+      const scaleBase = cam.zoom * (0.98 + 0.03 * Math.sin(t * 2.1));
+
+      // Back (+dz farther) -> Front (0 dz closest)
+      const layers = [
+        { img: nameTex.sideDeep, dz: 46, alphaMul: 0.90 },
+        { img: nameTex.sideMid,  dz: 34, alphaMul: 0.93 },
+        { img: nameTex.sideMid,  dz: 23, alphaMul: 0.95 },
+        { img: nameTex.sideTop,  dz: 12, alphaMul: 0.98 },
+        { img: nameTex.front,    dz:  0, alphaMul: 1.00 }
+      ];
+
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+
+      const sheenX = t >= 10.6 && t <= 12.8
+        ? lerp(-0.65, 0.65, smoothstep(10.6, 12.7, t))
+        : -99;
+
+      for (let li = 0; li < layers.length; li++) {
+        const layer = layers[li];
+        const isFront = li === layers.length - 1;
+        ctx.globalAlpha = effectiveAlpha * layer.alphaMul;
+
+        for (let s = 0; s < SLICE_COUNT; s++) {
+          const sx = s * sliceW;
+          const localCenterX = sx + sliceW * 0.5 - nw * 0.5;
+          const normX = localCenterX / (nw * 0.5);
+
+          // Convex 3D arch: center closer (-65), edges receding back (+100)
+          const zCurve = normX * normX * curveAmount - 65 + layer.dz;
+          const yCurve = -(1 - normX * normX) * arcLift;
+
+          const rx = localCenterX * cosY + zCurve * sinY;
+          const rz1 = -localCenterX * sinY + zCurve * cosY;
+          const ry = yCurve * cosP - rz1 * sinP;
+          const rz = yCurve * sinP + rz1 * cosP;
+
+          const denom = FOV + rz;
+          if (denom < 120) continue;
+          const persp = (FOV / denom) * scaleBase;
+
+          const dx = CX + rx * persp;
+          const dy = CY + ry * persp;
+          const foreshorten = Math.max(0.65, Math.abs(Math.cos(cam.yaw + normX * 0.28)));
+          const drawW = (sliceW + 1.65) * persp * foreshorten;
+          const drawH = nh * persp;
+
+          ctx.drawImage(
+            layer.img,
+            sx, 0, sliceW, nh,
+            dx - drawW * 0.5, dy - drawH * 0.5, drawW, drawH
+          );
+
+          if (isFront && Math.abs(normX * 0.5 - sheenX) < 0.14) {
+            const dist = Math.abs(normX * 0.5 - sheenX) / 0.14;
+            const glint = (1 - dist * dist) * effectiveAlpha * 0.55;
+            if (glint > 0.02) {
+              ctx.globalCompositeOperation = "lighter";
+              ctx.globalAlpha = glint;
+              ctx.drawImage(
+                layer.img,
+                sx, 0, sliceW, nh,
+                dx - drawW * 0.5, dy - drawH * 0.5, drawW, drawH
+              );
+              ctx.globalCompositeOperation = "source-over";
+              ctx.globalAlpha = effectiveAlpha * layer.alphaMul;
+            }
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawPulseRing(t, centerT, pal) {
+      const dt = t - centerT;
+      if (dt < 0 || dt > 1.35) return;
+      const u = dt / 1.35;
+      const ease = easeOutQuart(u);
+      const radius = lerp(110, 560, ease);
+      const alpha = (1 - u) * (1 - u) * 0.52;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = pal.ring + alpha.toFixed(3) + ")";
+      ctx.lineWidth = lerp(8, 1.5, ease);
+      ctx.beginPath();
+      ctx.arc(CX, CY + 10, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ======== MAIN RENDER FRAME ========
+    function render(t) {
+      const pal = PALETTES[activePaletteKey];
+      const beat = getHeartbeat(t);
+      const cam = getCamera(t);
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.drawImage(bgCanvas, 0, 0);
+
+      // Floating bokeh parallax
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < BOKEH_COUNT; i++) {
+        const b = bokeh[i];
+        const by = (((b.y + b.vy * t + H * 1.15) % (H * 1.15)) + H * 1.15) % (H * 1.15) - H * 0.575;
+        const bx = b.x + Math.sin(t * 0.45 + b.phase) * 34 - cam.yaw * (b.z * 0.35);
+        const persp = FOV / (FOV + b.z);
+        const sx = CX + bx * persp;
+        const sy = CY + by * persp;
+        const sz = b.size * persp * (0.9 + 0.14 * Math.sin(t * 1.2 + b.phase));
+        const twinkle = 0.72 + 0.28 * Math.sin(t * 1.6 + b.phase);
+        ctx.globalAlpha = b.alpha * twinkle;
+        ctx.drawImage(orbSprites[b.colorIdx], sx - sz, sy - sz, sz * 2, sz * 2);
+      }
+
+      // Soft core aura
+      const auraFadeIn = smoothstep(0.3, 2.2, t);
+      const auraFadeOut = 1 - smoothstep(12.6, 13.9, t);
+      const auraSize = 460 * cam.zoom * (1 + (beat - 1) * 1.9);
+      ctx.globalAlpha = auraFadeIn * auraFadeOut * 0.72;
+      ctx.drawImage(coreAuraSprite, CX - auraSize, CY - auraSize + 10, auraSize * 2, auraSize * 2);
+
+      // Heartbeat rings
+      drawPulseRing(t, 4.52, pal);
+      drawPulseRing(t, 6.85, pal);
+
+      // Project particles
+      const cosY = Math.cos(cam.yaw);
+      const sinY = Math.sin(cam.yaw);
+      const cosP = Math.cos(cam.pitch);
+      const sinP = Math.sin(cam.pitch);
+      const morphTGlobal = smoothstep(9.15, 11.15, t);
+      const dispTGlobal = smoothstep(12.6, 14.0, t);
+
+      for (let i = 0; i < TOTAL_P; i++) {
+        const p = particles[i];
+        let x, y, z, alpha = 1;
+
+        if (!p.isHeart) {
+          const orbit = t * (0.14 + p.delay * 0.18) * p.swirlDir;
+          const co = Math.cos(orbit), so = Math.sin(orbit);
+          x = p.hx * co - p.hz * so;
+          y = p.hy + Math.sin(t * 0.9 + p.twinklePhase) * 28;
+          z = p.hx * so + p.hz * co;
+          alpha = smoothstep(0.2, 1.5, t) * (1 - smoothstep(12.9, 14.0, t)) * 0.56;
+          if (t > 9.2 && t < 12.6) alpha *= 0.65;
+        } else {
+          if (t < 2.8) {
+            const localEnd = 1.65 + p.delay * 1.15;
+            const u = easeOutCubic(clamp(t / localEnd, 0, 1));
+            const swirl = (1 - u) * 2.2 * p.swirlDir;
+            const cs = Math.cos(swirl), ss = Math.sin(swirl);
+            const sxr = p.sx * cs - p.sz * ss;
+            const szr = p.sx * ss + p.sz * cs;
+            x = lerp(sxr, p.hx, u);
+            y = lerp(p.sy, p.hy, u);
+            z = lerp(szr, p.hz, u);
+            alpha = smoothstep(0.0, 0.45, t) * lerp(0.35, 1.0, u);
+          } else if (t < 9.15) {
+            const shimmer = Math.sin(t * 2.8 + p.twinklePhase) * 2.2;
+            x = p.hx * beat;
+            y = p.hy * beat + shimmer * 0.5;
+            z = p.hz * beat;
+            alpha = 1.0;
+          } else if (t < 12.6) {
+            const st = 9.1 + p.delay * 0.62;
+            const en = st + 1.38;
+            const m = easeInOutCubic(clamp((t - st) / (en - st), 0, 1));
+            const arc = Math.sin(m * Math.PI) * (90 + p.delay * 140);
+            const aAngle = m * Math.PI * 1.2 * p.swirlDir;
+            x = lerp(p.hx * beat, p.nx, m) + Math.cos(aAngle) * arc * 0.35;
+            y = lerp(p.hy * beat, p.ny, m) + Math.sin(m * Math.PI) * (-55 + p.delay * 110);
+            z = lerp(p.hz * beat, p.nz, m) + Math.sin(aAngle) * arc * 0.55;
+            const settle = smoothstep(10.5, 11.45, t);
+            alpha = lerp(1.0, p.isTextStamp ? 0.0 : (p.isSpark ? 0.85 : 0.46), settle);
+          } else {
+            const edgeBias = clamp(Math.abs(p.nx) / 420, 0, 1);
+            const dStart = 12.55 + (1 - edgeBias) * 0.32 + p.delay * 0.14;
+            const u = clamp((t - dStart) / 1.25, 0, 1);
+            const e = easeOutCubic(u);
+            x = p.nx + p.dx * e + Math.sin(u * 5 + p.twinklePhase) * 28;
+            y = p.ny + p.dy * e;
+            z = p.nz + p.dz * e;
+            alpha = (1 - smoothstep(0.28, 1.0, u)) * (p.isTextStamp ? 0.55 : 0.96);
+          }
+        }
+
+        const rx = x * cosY + z * sinY;
+        const rz1 = -x * sinY + z * cosY;
+        const ry = y * cosP - rz1 * sinP;
+        const rz = y * sinP + rz1 * cosP;
+
+        const denom = FOV + rz;
+        if (denom < 100) {
+          p.pAlpha = 0;
+          p.pz = -9999;
+          continue;
+        }
+        const persp = (FOV / denom) * cam.zoom;
+        p.px = CX + rx * persp;
+        p.py = CY + ry * persp;
+        p.pz = rz;
+        p.pScale = persp;
+
+        const twinkle = 0.72 + 0.28 * Math.sin(t * p.twinkleFreq + p.twinklePhase);
+        const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
+        p.pAlpha = alpha * twinkle * depthCue;
+      }
+
+      orderIdx.sort(sortByDepthDesc);
+
+      const nameRevealAlpha = smoothstep(10.15, 11.15, t);
+      const splitPass = nameRevealAlpha > 0.02 && dispTGlobal < 0.88;
+
+      ctx.globalCompositeOperation = "lighter";
+      let iCursor = 0;
+
+      if (splitPass) {
+        while (iCursor < TOTAL_P) {
+          const p = particles[orderIdx[iCursor]];
+          if (p.pz < 0) break;
+          drawParticle(p, morphTGlobal, dispTGlobal);
+          iCursor++;
+        }
+        drawCurvedExtrudedName(t, cam, nameRevealAlpha);
+      }
+
+      ctx.globalCompositeOperation = "lighter";
+      for (; iCursor < TOTAL_P; iCursor++) {
+        drawParticle(particles[orderIdx[iCursor]], morphTGlobal, dispTGlobal);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function drawParticle(p, morphT, dispT) {
+      if (p.pAlpha <= 0.015) return;
+      const s = p.size * p.pScale;
+      if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
+
+      ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
+
+      if (p.isTextStamp && morphT < 0.72 && dispT < 0.05) {
+        const spr = textSprites[p.colorIdx];
+        const aspect = spr.width / spr.height;
+        const th = s * 0.72;
+        const tw = th * aspect;
+        ctx.drawImage(spr, p.px - tw * 0.5, p.py - th * 0.5, tw, th);
+        return;
+      }
+
+      const spr = p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx];
+      ctx.drawImage(spr, p.px - s, p.py - s, s * 2, s * 2);
+    }
+
+    // ======== AUDIO PIPELINE ========
+    let audioCtx = null;
+    let mediaSource = null;
+    let audioDest = null;
+    let hasAudioFile = false;
+    let audioObjectUrl = null;
+
+    function ensureAudioGraph() {
+      if (!hasAudioFile) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        mediaSource = audioCtx.createMediaElementSource(audioEl);
+        audioDest = audioCtx.createMediaStreamDestination();
+        mediaSource.connect(audioCtx.destination);
+        mediaSource.connect(audioDest);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioDest;
+    }
+
+    function syncAudioTo(tSec, shouldPlay) {
+      if (!hasAudioFile) return;
+      const offset = Math.max(0, parseFloat(audioOffsetInput.value) || 0);
+      audioEl.volume = clamp(parseFloat(volumeRange.value) || 0.9, 0, 1);
+      const target = offset + tSec;
+      if (!isNaN(audioEl.duration) && audioEl.duration > 0) {
+        audioEl.currentTime = Math.min(target, Math.max(0, audioEl.duration - 0.05));
+      } else {
+        try { audioEl.currentTime = target; } catch (_) {}
+      }
+      if (shouldPlay) {
+        ensureAudioGraph();
+        audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    audioInput.addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
+      audioObjectUrl = URL.createObjectURL(file);
+      audioEl.src = audioObjectUrl;
+      audioEl.load();
+      hasAudioFile = true;
+      audioNameEl.textContent = file.name;
+      clearAudioBtn.classList.add("show");
+      setStatus(`Musiqa yuklandi: <strong>${escapeHtml(file.name)}</strong>`);
+    });
+
+    clearAudioBtn.addEventListener("click", () => {
+      audioEl.pause();
+      audioEl.removeAttribute("src");
+      if (audioObjectUrl) {
+        URL.revokeObjectURL(audioObjectUrl);
+        audioObjectUrl = null;
+      }
+      hasAudioFile = false;
+      audioInput.value = "";
+      audioNameEl.textContent = "Musiqa tanlanmagan (ixtiyoriy)";
+      clearAudioBtn.classList.remove("show");
+      setStatus("Musiqa olib tashlandi.");
+    });
+
+    volumeRange.addEventListener("input", () => {
+      const v = parseFloat(volumeRange.value) || 0;
+      volLabel.textContent = `${Math.round(v * 100)}%`;
+      audioEl.volume = v;
+    });
+
+    // ======== UI HELPERS ========
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setStatus(html) {
+      statusText.innerHTML = html;
+    }
+
+    function updateHUD(t) {
+      scrubber.value = t.toFixed(2);
+      timeNowEl.textContent = `${t.toFixed(2)} s`;
+      const info = getPhaseInfo(t);
+      phaseBadge.textContent = info.label;
+      for (let i = 0; i < phaseChips.length; i++) {
+        phaseChips[i].classList.toggle("active", i === info.idx);
+      }
+    }
+
+    // ======== PLAYBACK ENGINE ========
+    let isPlaying = true;
+    let isExporting = false;
+    let isScrubbing = false;
+    let currentTime = 0;
+    let lastNow = performance.now();
+    let fpsFrames = 0;
+    let fpsTimer = 0;
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const rawDt = (now - lastNow) / 1000;
+      lastNow = now;
+      const dt = Math.min(rawDt, 0.1);
+
+      fpsFrames++;
+      fpsTimer += rawDt;
+      if (fpsTimer >= 0.45) {
+        fpsBadge.textContent = `FPS: ${Math.round(fpsFrames / fpsTimer)}`;
+        fpsFrames = 0;
+        fpsTimer = 0;
+      }
+
+      if (isPlaying && !isScrubbing) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          if (isExporting) {
+            currentTime = DURATION;
+            render(currentTime);
+            updateHUD(currentTime);
+            recLabel.textContent = `Yozilmoqda... ${DURATION.toFixed(1)}s`;
+            finishExport();
+            return;
+          }
+          currentTime = 0;
+          if (hasAudioFile && !audioEl.paused) syncAudioTo(0, true);
+        }
+      }
+
+      render(currentTime);
+      if (!isScrubbing) updateHUD(currentTime);
+
+      if (isExporting) {
+        const pct = clamp((currentTime / DURATION) * 100, 0, 100);
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        progressText.textContent = `Eksport qilinmoqda: ${Math.round(pct)}% (${currentTime.toFixed(1)} / 14.0s)`;
+        recLabel.textContent = `Yozilmoqda... ${currentTime.toFixed(1)}s`;
+      }
+    }
+
+    function playFromStart(withAudio = true) {
+      currentTime = 0;
+      isPlaying = true;
+      lastNow = performance.now();
+      pauseBtn.textContent = "❚❚ To‘xtatish";
+      if (withAudio && hasAudioFile) syncAudioTo(0, true);
+      updateHUD(0);
+    }
+
+    replayBtn.addEventListener("click", () => {
+      if (isExporting) return;
+      playFromStart(true);
+      setStatus("Animatsiya boshidan ijro etilmoqda.");
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (isExporting) return;
+      isPlaying = !isPlaying;
+      lastNow = performance.now();
+      pauseBtn.textContent = isPlaying ? "❚❚ To‘xtatish" : "▶ Davom etish";
+      if (hasAudioFile) {
+        if (isPlaying) syncAudioTo(currentTime, true);
+        else audioEl.pause();
+      }
+    });
+
+    scrubber.addEventListener("pointerdown", () => { isScrubbing = true; });
+    scrubber.addEventListener("input", () => {
+      if (isExporting) return;
+      currentTime = parseFloat(scrubber.value) || 0;
+      timeNowEl.textContent = `${currentTime.toFixed(2)} s`;
+      render(currentTime);
+      updateHUD(currentTime);
+    });
+    const endScrub = () => {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      if (hasAudioFile && isPlaying) syncAudioTo(currentTime, true);
+    };
+    scrubber.addEventListener("pointerup", endScrub);
+    scrubber.addEventListener("change", endScrub);
+
+    let nameTimer = null;
+    nameInput.addEventListener("input", () => {
+      clearTimeout(nameTimer);
+      nameTimer = setTimeout(() => {
+        currentName = nameInput.value.trim() || "Ism";
+        rebuildSprites();
+        buildCurvedNameAssets();
+        applyNameTargets();
+        render(currentTime);
+      }, 110);
+    });
+
+    paletteSelect.addEventListener("change", () => {
+      activePaletteKey = paletteSelect.value;
+      bakeBackground();
+      rebuildSprites();
+      buildCurvedNameAssets();
+      render(currentTime);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "select" || tag === "textarea") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        pauseBtn.click();
+      } else if (e.code === "KeyR") {
+        e.preventDefault();
+        replayBtn.click();
+      }
+    });
+
+    // ======== VIDEO EXPORT (MP4 PREFERRED -> WEBM FALLBACK) ========
+    let recorder = null;
+    let recordedChunks = [];
+    let exportMime = "";
+    let exportExt = "webm";
+    let exportUrl = null;
+    let exportCancelled = false;
+
+    function pickSupportedMime() {
+      const candidates = [
+        { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4", label: "MP4 (H.264/AAC)" },
+        { mime: "video/mp4;codecs=avc1.4d002a,mp4a.40.2", ext: "mp4", label: "MP4 (H.264/AAC)" },
+        { mime: "video/mp4;codecs=avc1,mp4a.40.2",        ext: "mp4", label: "MP4 (H.264)" },
+        { mime: "video/mp4",                              ext: "mp4", label: "MP4" },
+        { mime: "video/webm;codecs=vp9,opus",             ext: "webm", label: "WebM (VP9)" },
+        { mime: "video/webm;codecs=vp8,opus",             ext: "webm", label: "WebM (VP8)" },
+        { mime: "video/webm",                             ext: "webm", label: "WebM" }
+      ];
+      if (typeof MediaRecorder === "undefined") return null;
+      for (const c of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        } catch (_) {}
+      }
+      return { mime: "", ext: "webm", label: "WebM (Standart)" };
+    }
+
+    function setControlsLocked(locked) {
+      exportBtn.disabled = locked;
+      replayBtn.disabled = locked;
+      pauseBtn.disabled = locked;
+      nameInput.disabled = locked;
+      paletteSelect.disabled = locked;
+      fpsSelect.disabled = locked;
+      audioInput.disabled = locked;
+      scrubber.disabled = locked;
+      cancelExportBtn.classList.toggle("show", locked);
+      recIndicator.classList.toggle("active", locked);
+      progressWrap.classList.toggle("show", locked);
+    }
+
+    function safeFilename(name) {
+      return (name || "ism")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gi, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 24) || "ism";
+    }
+
+    function startExport() {
+      if (isExporting) return;
+      const chosen = pickSupportedMime();
+      if (!chosen) {
+        setStatus("Kechirasiz, bu brauzer video yozib olishni (MediaRecorder) qo‘llab-quvvatlamaydi. Chrome yoki Edge dan foydalaning.");
+        return;
+      }
+      if (typeof canvas.captureStream !== "function") {
+        setStatus("Kechirasiz, brauzeringiz <code>canvas.captureStream</code> ni qo‘llab-quvvatlamaydi.");
+        return;
+      }
+
+      exportCancelled = false;
+      exportMime = chosen.mime;
+      exportExt = chosen.ext;
+      codecText.textContent = chosen.label;
+      recordedChunks = [];
+
+      const exportFps = parseInt(fpsSelect.value, 10) || 30;
+      const videoStream = canvas.captureStream(exportFps);
+      const tracks = [...videoStream.getVideoTracks()];
+
+      if (hasAudioFile) {
+        const dest = ensureAudioGraph();
+        if (dest && dest.stream) {
+          dest.stream.getAudioTracks().forEach((tr) => tracks.push(tr));
+        }
+      }
+
+      const combinedStream = new MediaStream(tracks);
+      const options = { videoBitsPerSecond: exportFps >= 60 ? 11000000 : 8000000 };
+      if (exportMime) options.mimeType = exportMime;
+
+      try {
+        recorder = new MediaRecorder(combinedStream, options);
+      } catch (err) {
+        try {
+          recorder = new MediaRecorder(combinedStream);
+        } catch (err2) {
+          setStatus("Eksportni boshlab bo‘lmadi: " + escapeHtml(err2.message || String(err2)));
+          return;
+        }
+      }
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+
+      recorder.onerror = (ev) => {
+        isExporting = false;
+        setControlsLocked(false);
+        setStatus("Yozish xatosi: " + escapeHtml((ev.error && ev.error.message) || "Noma'lum xato"));
+      };
+
+      recorder.onstop = () => {
+        videoStream.getTracks().forEach((tr) => tr.stop());
+        if (hasAudioFile) audioEl.pause();
+        setControlsLocked(false);
+        isExporting = false;
+
+        if (exportCancelled || recordedChunks.length === 0) {
+          setStatus("Eksport bekor qilindi.");
+          return;
+        }
+
+        const blobType = recorder.mimeType || exportMime || `video/${exportExt}`;
+        const realExt = blobType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(recordedChunks, { type: blobType });
+        if (exportUrl) URL.revokeObjectURL(exportUrl);
+        exportUrl = URL.createObjectURL(blob);
+        const filename = `yurak-3d-${safeFilename(currentName)}-14s.${realExt}`;
+
+        const a = document.createElement("a");
+        a.href = exportUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        const mb = (blob.size / (1024 * 1024)).toFixed(2);
+        setStatus(
+          `Tayyor! <strong>${realExt.toUpperCase()}</strong> (${mb} MB). ` +
+          `<a class="dl-link" href="${exportUrl}" download="${escapeHtml(filename)}">Qayta yuklab olish</a>`
+        );
+      };
+
+      isExporting = true;
+      setControlsLocked(true);
+      progressFill.style.width = "0%";
+      progressText.textContent = "Yozish boshlandi...";
+
+      currentTime = 0;
+      isPlaying = true;
+      lastNow = performance.now();
+      render(0);
+      updateHUD(0);
+
+      if (hasAudioFile) syncAudioTo(0, true);
+      recorder.start(250);
+    }
+
+    function finishExport() {
+      isExporting = false;
+      isPlaying = false;
+      pauseBtn.textContent = "▶ Davom etish";
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+      }
+    }
+
+    exportBtn.addEventListener("click", startExport);
+
+    cancelExportBtn.addEventListener("click", () => {
+      if (!isExporting) return;
+      exportCancelled = true;
+      isExporting = false;
+      if (hasAudioFile) audioEl.pause();
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+      } else {
+        setControlsLocked(false);
+      }
+    });
+
+    const initialMime = pickSupportedMime();
+    if (initialMime) {
+      codecText.textContent = initialMime.label;
+      exportBtn.textContent = `⬇ Video yuklab olish (${initialMime.ext.toUpperCase()} • 1080×1920)`;
+    }
+
+    // ======== BOOTSTRAP ========
+    bakeBackground();
+    rebuildSprites();
+    buildCurvedNameAssets();
+    initParticles();
+    render(0);
+    updateHUD(0);
+    lastNow = performance.now();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
