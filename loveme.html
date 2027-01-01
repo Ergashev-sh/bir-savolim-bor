@@ -959,7 +959,7 @@
     c.width = w; c.height = h;
     const ctx = c.getContext('2d');
 
-    ctx.fillStyle = '#030305';
+    ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.50;
@@ -1461,7 +1461,7 @@
     const bwC = document.createElement('canvas');
     bwC.width = W; bwC.height = H;
     const bwCtx = bwC.getContext('2d');
-    bwCtx.fillStyle = '#020204';
+    bwCtx.fillStyle = '#000000';
     bwCtx.fillRect(0, 0, W, H);
     // Crisp white words onto deep black
     bwCtx.drawImage(maskC, 0, 0);
