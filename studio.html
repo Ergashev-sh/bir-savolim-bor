@@ -751,75 +751,12 @@
     }
 
     // ======== SPRITE CACHES ========
-    let orbSprites = [];
-    let coreAuraSprite = null;
-    let sparkSprites = [];
-    let goldSparkSprite = null;
     let textSprites = [];
-    let blurredTextSprites = [];
+    let focusTextSprite = null;
 
     function hexToRgb(hex) {
       const n = parseInt(hex.replace("#", ""), 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    }
-
-    function makeOrbSprite(hex, size = 64) {
-      const c = document.createElement("canvas");
-      c.width = size; c.height = size;
-      const gctx = c.getContext("2d");
-      const [r, g, b] = hexToRgb(hex);
-      const half = size * 0.5;
-      const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
-      grad.addColorStop(0.0, "rgba(255,255,255,1)");
-      grad.addColorStop(0.18, `rgba(${r},${g},${b},0.96)`);
-      grad.addColorStop(0.48, `rgba(${r},${g},${b},0.34)`);
-      grad.addColorStop(1.0, `rgba(${r},${g},${b},0)`);
-      gctx.fillStyle = grad;
-      gctx.fillRect(0, 0, size, size);
-      return c;
-    }
-
-    function makeSparkSprite(hex, size = 72) {
-      const c = document.createElement("canvas");
-      c.width = size; c.height = size;
-      const gctx = c.getContext("2d");
-      const [r, g, b] = hexToRgb(hex);
-      const h = size * 0.5;
-      const glow = gctx.createRadialGradient(h, h, 0, h, h, h * 0.72);
-      glow.addColorStop(0, "rgba(255,255,255,0.98)");
-      glow.addColorStop(0.28, `rgba(${r},${g},${b},0.55)`);
-      glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
-      gctx.fillStyle = glow;
-      gctx.fillRect(0, 0, size, size);
-
-      // Katta to‘rt qirrali yulduz o‘rniga markaziy mayin nur va kichik yumaloq uchqun.
-      const core = gctx.createRadialGradient(h, h, 0, h, h, size * 0.22);
-      core.addColorStop(0, "rgba(255,250,244,0.58)");
-      core.addColorStop(0.32, `rgba(${r},${g},${b},0.34)`);
-      core.addColorStop(1, `rgba(${r},${g},${b},0)`);
-      gctx.fillStyle = core;
-      gctx.beginPath();
-      gctx.arc(h, h, size * 0.22, 0, Math.PI * 2);
-      gctx.fill();
-      return c;
-    }
-
-    function makeCoreAura(hex1, hex2) {
-      const size = 512;
-      const c = document.createElement("canvas");
-      c.width = size; c.height = size;
-      const gctx = c.getContext("2d");
-      const [r1, g1, b1] = hexToRgb(hex1);
-      const [r2, g2, b2] = hexToRgb(hex2);
-      const h = size * 0.5;
-      const gr = gctx.createRadialGradient(h, h, 10, h, h, h);
-      gr.addColorStop(0.0, "rgba(255,248,252,0.52)");
-      gr.addColorStop(0.26, `rgba(${r1},${g1},${b1},0.34)`);
-      gr.addColorStop(0.58, `rgba(${r2},${g2},${b2},0.12)`);
-      gr.addColorStop(1.0, "rgba(0,0,0,0)");
-      gctx.fillStyle = gr;
-      gctx.fillRect(0, 0, size, size);
-      return c;
     }
 
     // Har bir yurak nuqtasi alohida takrorlangan yozuv: yurakning o‘zi matndan quriladi.
@@ -851,24 +788,10 @@
 
     function rebuildSprites() {
       const pal = PALETTES[activePaletteKey];
-      orbSprites = pal.colors.map((hex) => makeOrbSprite(hex, 64));
-      sparkSprites = pal.colors.map((hex) => makeSparkSprite(hex, 72));
-      goldSparkSprite = makeSparkSprite("#f6d18b", 76);
-      coreAuraSprite = makeCoreAura(pal.colors[0], pal.colors[3]);
       textSprites = FONT_FAMILIES.flatMap((family) =>
         pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + family + '", cursive'))
       );
-      // Xiralashtirilgan variantlar bir marta yaratiladi, har kadrda filter hisoblanmaydi.
-      blurredTextSprites = textSprites.map((source) => {
-        const blurred = document.createElement("canvas");
-        blurred.width = source.width + 24;
-        blurred.height = source.height + 24;
-        const bctx = blurred.getContext("2d");
-        bctx.filter = "blur(6px)";
-        bctx.drawImage(source, 12, 12);
-        bctx.filter = "none";
-        return blurred;
-      });
+      focusTextSprite = makeTextSprite(currentName, "#ffffff", 'Georgia, "Times New Roman", serif');
     }
 
     // ======== PLUMP, ROUNDED 3D HEART GEOMETRY ========
@@ -1058,7 +981,6 @@
     let particles = [];
     const orderIdx = new Int32Array(TOTAL_P);
     const sortByDepthDesc = (a, b) => particles[b].pz - particles[a].pz;
-    let bokeh = [];
     const heartTargets = buildHeartTargets(HEART_COUNT);
 
     function initParticles() {
@@ -1108,19 +1030,6 @@
         orderIdx[i] = i;
       }
 
-      bokeh = new Array(BOKEH_COUNT);
-      for (let i = 0; i < BOKEH_COUNT; i++) {
-        bokeh[i] = {
-          x: (rand() - 0.5) * W * 1.25,
-          y: (rand() - 0.5) * H * 1.15,
-          z: 200 + rand() * 900,
-          size: 28 + rand() * 78,
-          alpha: 0.05 + rand() * 0.14,
-          colorIdx: Math.floor(rand() * 5),
-          vy: -12 - rand() * 24,
-          phase: rand() * Math.PI * 2
-        };
-      }
       applyNameTargets();
     }
 
@@ -1448,7 +1357,7 @@
         const spriteIndex = fontOffset + p.colorIdx;
         const isFocused = closeupScene && camZoomForStamp > 2.2 && p.isFocusStamp;
         const isBlurred = p.focusBlur > 1.5 && !isFocused;
-        const spr = isBlurred ? blurredTextSprites[spriteIndex] : textSprites[spriteIndex];
+        const spr = isFocused ? focusTextSprite : textSprites[spriteIndex];
         const aspect = spr.width / spr.height;
         // Yaqin planda bitta markaziy ism tiniq va yirik; qolganlari fon qatlamiga tushadi.
         const alivePhase = smoothstep(11.05, 11.55, t) * (1 - smoothstep(12.48, 12.62, t));
@@ -1483,7 +1392,7 @@
           ctx.shadowColor = "rgba(0,0,0,0.85)";
           ctx.shadowBlur = 18;
         } else if (isBlurred) {
-          ctx.filter = "sepia(0.65) saturate(1.7) hue-rotate(300deg)";
+          ctx.filter = 'blur(' + clamp(p.focusBlur, 6, 12).toFixed(1) + 'px) sepia(0.65) saturate(1.7) hue-rotate(300deg)';
         } else {
           ctx.filter = "sepia(0.45) saturate(1.45) hue-rotate(305deg)";
         }
