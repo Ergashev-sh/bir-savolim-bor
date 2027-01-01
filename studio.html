@@ -1522,7 +1522,7 @@
         const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
         p.pAlpha = alpha * twinkle * depthCue;
         // Blur kamera zoomiga bog‘langan: uzoqlashishda ham silliq kamayadi.
-        const blurFade = smoothstep(1.2, 3.6, cam.zoom);
+        const blurFade = smoothstep(1.3, 3.6, cam.zoom);
         const focusDistance = Math.hypot(p.px - CX, p.py - CY);
         const targetBlur = clamp((focusDistance - 34) / 25, 0, 9);
         p.focusBlur = targetBlur * blurFade;
@@ -1549,9 +1549,10 @@
       currentRenderZoom = cam.zoom;
       orderIdx.sort(sortByDepthDesc);
 
-      // 10.5–11.2s: heart text stamps fade gently as the curved 3D name appears.
+      // Yakuniy ism faqat mayda matnli zarrachalardan tuziladi.
+      // Mozaika to‘liq ko‘rinadi; tayyor 2D/3D qolip ustidan chizilmaydi.
       const nameRevealAlpha = smoothstep(10.5, 11.2, t);
-      const stampVisibility = 1 - nameRevealAlpha * 0.82;
+      const stampVisibility = 1.0;
       const splitPass = nameRevealAlpha > 0.02 && dispTGlobal < 0.88;
 
       ctx.globalCompositeOperation = "lighter";
@@ -1571,8 +1572,7 @@
         drawParticle(particles[orderIdx[iCursor]], morphTGlobal, dispTGlobal, stampVisibility, t);
       }
 
-      // 3D yozuv ustidan sekin paydo bo‘ladi; mayda ismlar 18% ko‘rinishda qoladi.
-      if (t >= 10.5 && t < 12.6) drawCurvedExtrudedName(t, cam, nameRevealAlpha);
+      // Katta ismning alohida 3D qolipi chizilmaydi: faqat text-stamp mozaikasi qoladi.
 
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
@@ -1615,7 +1615,7 @@
         const pulse = 0.5 + 0.5 * Math.sin(t * (1.65 + p.twinkleFreq * 0.18) + p.twinklePhase);
         const isHighlightStamp = p.twinklePhase < 0.72;
         const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.13 : 1;
-        const focusScale = isFocused ? 1.7 : 1;
+        const focusScale = isFocused ? 1.4 : (morphT >= 0.96 ? 0.78 : 1);
         const th = Math.max(12, s * 0.88) * stampPulse * focusScale;
         if (closeupScene && !isFocused) ctx.globalAlpha *= 0.20;
         const tw = th * aspect;
@@ -1630,10 +1630,11 @@
           ctx.drawImage(spr, dx - 2.8 * trail, dy + 1.1 * trail, dw, dh);
           ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
         }
-        if (isFocused) {
+        const mosaicPass = morphT >= 0.96 && dispT < 0.05;
+        if (isFocused || mosaicPass) {
           ctx.save();
           ctx.globalCompositeOperation = "source-over";
-          ctx.globalAlpha = Math.min(1, p.pAlpha * stampVisibility);
+          ctx.globalAlpha = isFocused ? Math.min(1, p.pAlpha * stampVisibility) : clamp(p.pAlpha * stampVisibility, 0, 1);
           ctx.drawImage(spr, dx, dy, dw, dh);
           ctx.restore();
         } else {
@@ -1657,7 +1658,8 @@
       if (dispersingHeart && p.twinklePhase > 0.07) return;
       const finalNameHold = t >= 11.8 && t < 12.65;
       const decorativeScale = finalNameHold && !p.isHeart ? 0.30 : 1;
-      const drawSize = s * (dispersingHeart ? 0.30 : decorativeScale);
+      const closeupFxScale = currentRenderZoom > 2.0 ? 0.30 : 1;
+      const drawSize = s * (dispersingHeart ? 0.30 : decorativeScale) * closeupFxScale;
       const spr = dispersingHeart
         ? (p.golden ? goldSparkSprite : sparkSprites[p.colorIdx])
         : (p.isSpark ? sparkSprites[p.colorIdx] : orbSprites[p.colorIdx]);
