@@ -1126,6 +1126,7 @@
           isHeart,
           isTextStamp,
           isSpark,
+          fontIdx: i % 2,
           sx: Math.cos(ang) * dist,
           sy: Math.sin(elev) * dist * 1.15 - 60,
           sz: Math.sin(ang) * dist * 0.85,
@@ -1196,7 +1197,7 @@
         const u = easeInOutCubic((t - 2.8) / 1.55);
         // Oddiy ekran zoomi emas: kamera yurak sirtidagi yozuvga yaqinlashadi.
         zoom = lerp(0.98, 4.35, u);
-        focusX = lerp(0, 42, u);
+        focusX = lerp(0, -135, u);
         focusY = lerp(-8, -24, u);
         focusZ = lerp(145, 175, u);
         yaw = lerp(0.22, -0.12, u);
@@ -1204,7 +1205,7 @@
       } else if (t < 5.3) {
         const u = easeInOutCubic((t - 4.35) / 0.95);
         zoom = lerp(4.35, 4.05, u);
-        focusX = lerp(42, 42, u);
+        focusX = -135;
         focusY = lerp(-24, -24, u);
         focusZ = lerp(175, 175, u);
         yaw = lerp(-0.12, 0.10, u);
@@ -1212,7 +1213,7 @@
       } else if (t < 6.65) {
         const u = easeInOutCubic((t - 5.3) / 1.35);
         zoom = lerp(4.05, 0.90, u);
-        focusX = lerp(42, 0, u);
+        focusX = lerp(-135, 0, u);
         focusY = lerp(-24, -8, u);
         focusZ = lerp(175, 145, u);
         yaw = lerp(0.10, 0.36, u);
@@ -1230,7 +1231,7 @@
       } else if (t < 8.55) {
         const u = easeInOutCubic((t - 7.6) / 0.95);
         zoom = lerp(1.06, 4.05, u);
-        focusX = lerp(0, -42, u);
+        focusX = lerp(0, 135, u);
         focusY = lerp(-8, -24, u);
         focusZ = lerp(145, 175, u);
         yaw = lerp(0.14, -0.12, u);
@@ -1238,7 +1239,7 @@
       } else if (t < 9.2) {
         const u = easeInOutCubic((t - 8.55) / 0.65);
         zoom = lerp(4.05, 3.85, u);
-        focusX = -42;
+        focusX = 135;
         focusY = -24;
         focusZ = 175;
         yaw = lerp(-0.12, 0.10, u);
@@ -1246,7 +1247,7 @@
       } else if (t < 10.2) {
         const u = easeInOutCubic((t - 9.2) / 1.0);
         zoom = lerp(3.85, 0.99, u);
-        focusX = lerp(-42, 0, u);
+        focusX = lerp(135, 0, u);
         focusY = lerp(-24, -8, u);
         focusZ = lerp(175, 145, u);
         yaw = lerp(0.10, 0.0, u);
@@ -1540,7 +1541,7 @@
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
 
       if (p.isHeart && morphT < 0.72 && dispT < 0.05) {
-        const fontOffset = p.x < 0 ? 0 : PALETTES[activePaletteKey].colors.length;
+        const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
         const spr = textSprites[fontOffset + p.colorIdx];
         const aspect = spr.width / spr.height;
         // Yaqin kamerada har bir yozuv alohida o‘qiladigan bo‘lib kattalashadi.
