@@ -866,11 +866,11 @@
       // Xiralashtirilgan variantlar bir marta yaratiladi, har kadrda filter hisoblanmaydi.
       blurredTextSprites = textSprites.map((source) => {
         const blurred = document.createElement("canvas");
-        blurred.width = source.width + 18;
-        blurred.height = source.height + 18;
+        blurred.width = source.width + 24;
+        blurred.height = source.height + 24;
         const bctx = blurred.getContext("2d");
-        bctx.filter = "blur(4px)";
-        bctx.drawImage(source, 9, 9);
+        bctx.filter = "blur(6px)";
+        bctx.drawImage(source, 12, 12);
         bctx.filter = "none";
         return blurred;
       });
@@ -1388,6 +1388,10 @@
         ctx.restore();
       }
 
+      // Close-up paytida bokeh obyektlari kichrayadi va deyarli yoqoladi.
+      const closeupScene = t >= 2.8 && t <= 9.55;
+      const bokehScale = closeupScene ? 0.30 : 1;
+      const bokehOpacity = closeupScene ? 0.24 : 1;
       // Floating bokeh parallax
       ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < BOKEH_COUNT; i++) {
@@ -1397,9 +1401,9 @@
         const persp = FOV / (FOV + b.z);
         const sx = CX + bx * persp;
         const sy = CY + by * persp;
-        const sz = b.size * persp * (0.9 + 0.14 * Math.sin(t * 1.2 + b.phase));
+        const sz = b.size * persp * (0.9 + 0.14 * Math.sin(t * 1.2 + b.phase)) * bokehScale;
         const twinkle = 0.72 + 0.28 * Math.sin(t * 1.6 + b.phase);
-        ctx.globalAlpha = b.alpha * twinkle;
+        ctx.globalAlpha = b.alpha * twinkle * bokehOpacity;
         ctx.drawImage(orbSprites[b.colorIdx], sx - sz, sy - sz, sz * 2, sz * 2);
       }
 
@@ -1506,11 +1510,12 @@
         const twinkle = 0.72 + 0.28 * Math.sin(t * p.twinkleFreq + p.twinklePhase);
         const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
         p.pAlpha = alpha * twinkle * depthCue;
-        const closeupActive = t >= 3.65 && t <= 9.55;
+        const closeupActive = t >= 2.8 && t <= 9.55;
         if (closeupActive && cam.zoom > 2.2) {
           const focusDistance = Math.hypot(p.px - CX, p.py - CY);
-          p.focusBlur = clamp((focusDistance - 52) / 34, 0, 7);
-          p.pAlpha *= 1 - clamp((focusDistance - 70) / 520, 0, 0.58);
+          p.focusBlur = clamp((focusDistance - 34) / 25, 0, 9);
+          const backgroundFade = smoothstep(72, 285, focusDistance);
+          p.pAlpha *= lerp(1, 0.24, backgroundFade);
         } else {
           p.focusBlur = 0;
         }
@@ -1562,7 +1567,9 @@
 
     function drawParticle(p, morphT, dispT, stampVisibility = 1, t = 0) {
       if (p.pAlpha <= 0.015) return;
-      const s = p.size * p.pScale;
+      const closeupScene = t >= 2.8 && t <= 9.55;
+      const foregroundFxScale = closeupScene && !p.isTextStamp ? 0.30 : 1;
+      const s = p.size * p.pScale * foregroundFxScale;
       if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
 
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
@@ -1581,7 +1588,7 @@
         const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.13 : 1;
         const th = Math.max(12, s * 0.88) * stampPulse;
         const tw = th * aspect;
-        const pad = isBlurred ? 9 : 0;
+        const pad = isBlurred ? 12 : 0;
         const dw = tw + pad * 2, dh = th + pad * 2;
         const dx = p.px - dw * 0.5, dy = p.py - dh * 0.5;
         if (transitionBlurStrength > 0.025) {
