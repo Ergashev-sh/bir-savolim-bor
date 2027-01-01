@@ -552,8 +552,7 @@
         <div class="field">
           <label for="fpsSelect">Eksport FPS</label>
           <select id="fpsSelect">
-            <option value="30" selected>30 FPS (barqaror)</option>
-            <option value="60">60 FPS (yuqori)</option>
+            <option value="30" selected>30 FPS • 420 kadr</option>
           </select>
         </div>
       </div>
@@ -608,7 +607,7 @@
       </div>
 
       <div class="note">
-        Format: brauzeringiz qo‘llab-quvvatlasa avtomatik <strong>MP4 (H.264)</strong>, aks holda <strong>WebM</strong> formatida yuklanadi. Yuqori FPS uchun tayyor radial-gradient sprite texnologiyasi ishlatilgan.
+        Eksport: aniq <strong>420 kadr • 30 FPS • 14 soniya • MP4 (H.264)</strong>. WebM fallback yo‘q: qurilmada MP4 kodlash qo‘llanmasa, eksport xato bilan to‘xtaydi. MP4 kodlovchi kutubxonasini yuklash uchun internet kerak.
       </div>
     </div>
   </div>
@@ -1589,6 +1588,7 @@
 
     function tick(now) {
       requestAnimationFrame(tick);
+      if (isExporting) return; // Eksport o‘zining deterministik kadr siklini boshqaradi.
       const rawDt = (now - lastNow) / 1000;
       lastNow = now;
       const dt = Math.min(rawDt, 0.1);
@@ -1702,32 +1702,9 @@
       }
     });
 
-    // ======== VIDEO EXPORT (MP4 PREFERRED -> WEBM FALLBACK) ========
-    let recorder = null;
-    let recordedChunks = [];
-    let exportMime = "";
-    let exportExt = "webm";
+    // ======== DETERMINISTIC MP4 EXPORT (420 FRAMES / 30 FPS) ========
     let exportUrl = null;
     let exportCancelled = false;
-
-    function pickSupportedMime() {
-      const candidates = [
-        { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4", label: "MP4 (H.264/AAC)" },
-        { mime: "video/mp4;codecs=avc1.4d002a,mp4a.40.2", ext: "mp4", label: "MP4 (H.264/AAC)" },
-        { mime: "video/mp4;codecs=avc1,mp4a.40.2",        ext: "mp4", label: "MP4 (H.264)" },
-        { mime: "video/mp4",                              ext: "mp4", label: "MP4" },
-        { mime: "video/webm;codecs=vp9,opus",             ext: "webm", label: "WebM (VP9)" },
-        { mime: "video/webm;codecs=vp8,opus",             ext: "webm", label: "WebM (VP8)" },
-        { mime: "video/webm",                             ext: "webm", label: "WebM" }
-      ];
-      if (typeof MediaRecorder === "undefined") return null;
-      for (const c of candidates) {
-        try {
-          if (MediaRecorder.isTypeSupported(c.mime)) return c;
-        } catch (_) {}
-      }
-      return { mime: "", ext: "webm", label: "WebM (Standart)" };
-    }
 
     function setControlsLocked(locked) {
       exportBtn.disabled = locked;
@@ -1744,143 +1721,139 @@
     }
 
     function safeFilename(name) {
-      return (name || "ism")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/gi, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 24) || "ism";
+      return (name || "ism").toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "ism";
     }
 
-    function startExport() {
-      if (isExporting) return;
-      const chosen = pickSupportedMime();
-      if (!chosen) {
-        setStatus("Kechirasiz, bu brauzer video yozib olishni (MediaRecorder) qo‘llab-quvvatlamaydi. Chrome yoki Edge dan foydalaning.");
-        return;
+    function yieldToBrowser() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    async function buildExportAudioBuffer() {
+      if (!hasAudioFile || !audioInput.files || !audioInput.files[0]) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("Bu brauzer audio dekodlashni qo‘llab-quvvatlamaydi.");
+      const decodeContext = new AC();
+      try {
+        const bytes = await audioInput.files[0].arrayBuffer();
+        const decoded = await decodeContext.decodeAudioData(bytes.slice(0));
+        const offset = Math.max(0, Number(audioOffsetInput.value) || 0);
+        const sampleRate = decoded.sampleRate;
+        const frameCount = Math.ceil(DURATION * sampleRate);
+        const trimmed = decodeContext.createBuffer(decoded.numberOfChannels, frameCount, sampleRate);
+        const gain = clamp(Number(volumeRange.value) || 0, 0, 1);
+        for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+          const src = decoded.getChannelData(ch);
+          const dst = trimmed.getChannelData(ch);
+          const startSample = Math.floor(offset * sampleRate);
+          for (let i = 0; i < frameCount; i++) {
+            const sourceIndex = startSample + i;
+            dst[i] = sourceIndex < src.length ? src[sourceIndex] * gain : 0;
+          }
+        }
+        return trimmed;
+      } finally {
+        await decodeContext.close();
       }
-      if (typeof canvas.captureStream !== "function") {
-        setStatus("Kechirasiz, brauzeringiz <code>canvas.captureStream</code> ni qo‘llab-quvvatlamaydi.");
+    }
+
+    async function startExport() {
+      if (isExporting) return;
+      if (!("VideoFrame" in window) || !("VideoEncoder" in window)) {
+        setStatus("MP4 eksport uchun WebCodecs qo‘llaydigan yangilangan Chrome yoki Edge kerak. WebM formatiga avtomatik o‘tish o‘chirildi.");
         return;
       }
 
       exportCancelled = false;
-      exportMime = chosen.mime;
-      exportExt = chosen.ext;
-      codecText.textContent = chosen.label;
-      recordedChunks = [];
-
-      const exportFps = parseInt(fpsSelect.value, 10) || 30;
-      const videoStream = canvas.captureStream(exportFps);
-      const tracks = [...videoStream.getVideoTracks()];
-
-      if (hasAudioFile) {
-        const dest = ensureAudioGraph();
-        if (dest && dest.stream) {
-          dest.stream.getAudioTracks().forEach((tr) => tracks.push(tr));
-        }
-      }
-
-      const combinedStream = new MediaStream(tracks);
-      const options = { videoBitsPerSecond: exportFps >= 60 ? 11000000 : 8000000 };
-      if (exportMime) options.mimeType = exportMime;
+      isExporting = true;
+      isPlaying = false;
+      currentTime = 0;
+      setControlsLocked(true);
+      progressFill.style.width = "0%";
+      progressText.textContent = "MP4 kodlagich tayyorlanmoqda...";
+      codecText.textContent = "H.264 + AAC • MP4";
+      recLabel.textContent = "MP4 tayyorlanmoqda...";
+      pauseBtn.textContent = "▶ Davom etish";
+      lastNow = performance.now();
 
       try {
-        recorder = new MediaRecorder(combinedStream, options);
-      } catch (err) {
-        try {
-          recorder = new MediaRecorder(combinedStream);
-        } catch (err2) {
-          setStatus("Eksportni boshlab bo‘lmadi: " + escapeHtml(err2.message || String(err2)));
-          return;
+        const media = await import("https://cdn.jsdelivr.net/npm/mediabunny@latest/+esm");
+        const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, Quality } = media;
+        const audioBuffer = await buildExportAudioBuffer();
+        if (exportCancelled) throw new Error("Eksport bekor qilindi.");
+
+        const output = new Output({
+          format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+          target: new BufferTarget()
+        });
+        const videoSource = new CanvasSource(canvas, {
+          codec: "avc",
+          quality: new Quality("high")
+        });
+        output.addVideoTrack(videoSource, { frameRate: 30 });
+
+        let audioSource = null;
+        if (audioBuffer) {
+          audioSource = new AudioBufferSource({ codec: "aac", quality: new Quality("high") });
+          output.addAudioTrack(audioSource);
         }
-      }
+        await output.start();
+        if (audioSource) await audioSource.add(audioBuffer);
 
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
-      };
-
-      recorder.onerror = (ev) => {
-        isExporting = false;
-        setControlsLocked(false);
-        setStatus("Yozish xatosi: " + escapeHtml((ev.error && ev.error.message) || "Noma'lum xato"));
-      };
-
-      recorder.onstop = () => {
-        videoStream.getTracks().forEach((tr) => tr.stop());
-        if (hasAudioFile) audioEl.pause();
-        setControlsLocked(false);
-        isExporting = false;
-
-        if (exportCancelled || recordedChunks.length === 0) {
-          setStatus("Eksport bekor qilindi.");
-          return;
+        const totalFrames = 420;
+        for (let frame = 0; frame < totalFrames; frame++) {
+          if (exportCancelled) throw new Error("Eksport bekor qilindi.");
+          const timestamp = frame / 30;
+          render(timestamp);
+          await videoSource.add(timestamp, 1 / 30);
+          currentTime = timestamp;
+          const pct = ((frame + 1) / totalFrames) * 100;
+          progressFill.style.width = pct.toFixed(1) + "%";
+          progressText.textContent = "Kadrlar: " + (frame + 1) + " / 420 (" + Math.round(pct) + "%)";
+          recLabel.textContent = "MP4: " + (frame + 1) + " / 420";
+          if (frame % 3 === 0) await yieldToBrowser();
         }
 
-        const blobType = recorder.mimeType || exportMime || `video/${exportExt}`;
-        const realExt = blobType.includes("mp4") ? "mp4" : "webm";
-        const blob = new Blob(recordedChunks, { type: blobType });
+        if (exportCancelled) throw new Error("Eksport bekor qilindi.");
+        await output.finalize();
+        const buffer = output.target.buffer;
+        if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 16) throw new Error("MP4 fayl yaratilmadi yoki bo‘sh chiqdi.");
+        const blob = new Blob([buffer], { type: "video/mp4" });
         if (exportUrl) URL.revokeObjectURL(exportUrl);
         exportUrl = URL.createObjectURL(blob);
-        const filename = `yurak-3d-${safeFilename(currentName)}-14s.${realExt}`;
-
+        const filename = "yurak-3d-" + safeFilename(currentName) + "-14s.mp4";
         const a = document.createElement("a");
         a.href = exportUrl;
         a.download = filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
-
         const mb = (blob.size / (1024 * 1024)).toFixed(2);
-        setStatus(
-          `Tayyor! <strong>${realExt.toUpperCase()}</strong> (${mb} MB). ` +
-          `<a class="dl-link" href="${exportUrl}" download="${escapeHtml(filename)}">Qayta yuklab olish</a>`
-        );
-      };
-
-      isExporting = true;
-      setControlsLocked(true);
-      progressFill.style.width = "0%";
-      progressText.textContent = "Yozish boshlandi...";
-
-      currentTime = 0;
-      isPlaying = true;
-      lastNow = performance.now();
-      render(0);
-      updateHUD(0);
-
-      if (hasAudioFile) syncAudioTo(0, true);
-      recorder.start(250);
-    }
-
-    function finishExport() {
-      isExporting = false;
-      isPlaying = false;
-      pauseBtn.textContent = "▶ Davom etish";
-      if (recorder && recorder.state !== "inactive") {
-        recorder.stop();
+        progressFill.style.width = "100%";
+        progressText.textContent = "420 / 420 kadr tayyor";
+        setStatus('Tayyor! <strong>MP4 (H.264' + (audioBuffer ? ' + AAC' : '') + ')</strong> • 1080×1920 • 30 FPS • 14 soniya • ' + mb + ' MB. <a class="dl-link" href="' + exportUrl + '" download="' + escapeHtml(filename) + '">Qayta yuklab olish</a>');
+      } catch (err) {
+        setStatus(exportCancelled ? "Eksport bekor qilindi." : "MP4 eksport amalga oshmadi: " + escapeHtml(err && err.message ? err.message : String(err)) + ". Qurilmada H.264/AAC kodlash mavjud bo‘lmasligi mumkin; WebM nomi bilan soxta MP4 yaratilmaydi.");
+      } finally {
+        isExporting = false;
+        setControlsLocked(false);
+        recLabel.textContent = "MP4 eksport";
+        currentTime = 0;
+        render(0);
+        updateHUD(0);
+        isPlaying = false;
       }
     }
 
     exportBtn.addEventListener("click", startExport);
-
     cancelExportBtn.addEventListener("click", () => {
-      if (!isExporting) return;
-      exportCancelled = true;
-      isExporting = false;
-      if (hasAudioFile) audioEl.pause();
-      if (recorder && recorder.state !== "inactive") {
-        recorder.stop();
-      } else {
-        setControlsLocked(false);
+      if (isExporting) {
+        exportCancelled = true;
+        setStatus("Eksport bekor qilinmoqda...");
       }
     });
 
-    const initialMime = pickSupportedMime();
-    if (initialMime) {
-      codecText.textContent = initialMime.label;
-      exportBtn.textContent = `⬇ Video yuklab olish (${initialMime.ext.toUpperCase()} • 1080×1920)`;
-    }
-
+    codecText.textContent = "MP4 • H.264/AAC • 420 kadr";
+    exportBtn.textContent = "⬇ MP4 yuklab olish (1080×1920 • 14s)";
     // ======== BOOTSTRAP ========
     bakeBackground();
     rebuildSprites();
