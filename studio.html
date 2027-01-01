@@ -626,7 +626,7 @@
     const CY = H * 0.49;
     const DURATION = 14.0;
     const FOV = 1050;
-    const HEART_COUNT = 1350;
+    const HEART_COUNT = 2400;
     const EXTRA_DUST = 240;
     const TOTAL_P = HEART_COUNT + EXTRA_DUST;
     const BOKEH_COUNT = 68;
@@ -827,26 +827,25 @@
       return c;
     }
 
+    // Har bir yurak nuqtasi alohida takrorlangan yozuv: yurakning o‘zi matndan quriladi.
     function makeTextSprite(label, hex) {
-      const clean = (label || "Ism").trim() || "Ism";
-      const displayLabel = clean.length > 10 ? clean.slice(0, 10) : clean;
-      const fontSize = displayLabel.length <= 4 ? 30 : displayLabel.length <= 7 ? 24 : 19;
+      const displayLabel = "I LOVE YOU";
+      const fontSize = 17;
       const tc = document.createElement("canvas");
       const tmp = tc.getContext("2d");
-      tmp.font = `italic 600 ${fontSize}px ${FONT_STACK}`;
+      tmp.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
       const tw = Math.ceil(tmp.measureText(displayLabel).width);
-      tc.width = Math.max(64, tw + 24);
-      tc.height = Math.max(44, fontSize + 22);
+      tc.width = Math.max(112, tw + 16);
+      tc.height = 30;
       const tctx = tc.getContext("2d");
-      tctx.font = `italic 600 ${fontSize}px ${FONT_STACK}`;
+      tctx.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
       tctx.textAlign = "center";
       tctx.textBaseline = "middle";
       const [r, g, b] = hexToRgb(hex);
-      tctx.lineWidth = 6;
-      tctx.strokeStyle = `rgba(${r},${g},${b},0.22)`;
-      tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
-      tctx.lineWidth = 2.5;
-      tctx.strokeStyle = `rgba(${r},${g},${b},0.52)`;
+      tctx.shadowColor = `rgba(${r},${g},${b},0.85)`;
+      tctx.shadowBlur = 7;
+      tctx.lineWidth = 2;
+      tctx.strokeStyle = `rgba(${r},${g},${b},0.7)`;
       tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
       tctx.fillStyle = "#fff7fb";
       tctx.fillText(displayLabel, tc.width * 0.5, tc.height * 0.5);
@@ -881,8 +880,8 @@
       const scaleY = 332;
       const scaleZ = 225;
 
-      const rimCount = Math.floor(count * 0.28);
-      const shellCount = Math.floor(count * 0.56);
+      const rimCount = Math.floor(count * 0.18);
+      const shellCount = count - rimCount;
       const golden = Math.PI * (3 - Math.sqrt(5));
 
       for (let i = 0; i < count; i++) {
@@ -1056,8 +1055,8 @@
       particles = new Array(TOTAL_P);
       for (let i = 0; i < TOTAL_P; i++) {
         const isHeart = i < HEART_COUNT;
-        const isTextStamp = isHeart && i % 9 === 0;
-        const isSpark = !isTextStamp && rand() < (isHeart ? 0.14 : 0.35);
+        const isTextStamp = isHeart;
+        const isSpark = !isHeart && rand() < 0.35;
 
         const ang = rand() * Math.PI * 2;
         const elev = (rand() - 0.5) * Math.PI;
@@ -1086,7 +1085,7 @@
           dy: -240 - rand() * 480 + Math.sin(dAng) * 140,
           dz: (rand() - 0.5) * 480,
           colorIdx: Math.floor(rand() * 5),
-          size: isTextStamp ? (36 + rand() * 18) : isSpark ? (22 + rand() * 20) : (isHeart ? 11 + rand() * 17 : 8 + rand() * 16),
+          size: isTextStamp ? (17 + rand() * 6) : isSpark ? (22 + rand() * 20) : (isHeart ? 11 + rand() * 17 : 8 + rand() * 16),
           delay: rand(),
           twinkleFreq: 2.2 + rand() * 4.2,
           twinklePhase: rand() * Math.PI * 2,
@@ -1455,10 +1454,11 @@
 
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
 
-      if (p.isTextStamp && morphT < 0.72 && dispT < 0.05) {
+      if (p.isHeart && morphT < 0.72 && dispT < 0.05) {
         const spr = textSprites[p.colorIdx];
         const aspect = spr.width / spr.height;
-        const th = s * 0.72;
+        // Yaqin kamerada har bir yozuv alohida o‘qiladigan bo‘lib kattalashadi.
+        const th = Math.max(9, s * 0.72);
         const tw = th * aspect;
         ctx.drawImage(spr, p.px - tw * 0.5, p.py - th * 0.5, tw, th);
         return;
