@@ -1168,8 +1168,12 @@
       let zoom = 1.0, yaw = 0.0, pitch = 0.0;
       let focusX = 0, focusY = -8, focusZ = 145;
       if (t < 2.8) {
-        const u = easeOutCubic(t / 2.8);
-        zoom = lerp(0.72, 0.98, u);
+        // Kuchli cinematic ease-out: boshida tez yaqinlashib, yakunda og'ir va sokin to'xtaydi.
+        const raw = clamp(t / 2.8, 0, 1);
+        const u = 1 - Math.pow(1 - raw, 5);
+        // Faqat yig'ilish yakunida bitta juda nozik nafas olish; keyingi zoomlarda pulse yo'q.
+        const breath = t > 2.05 ? Math.sin(smoothstep(2.05, 2.8, t) * Math.PI) * 0.018 : 0;
+        zoom = lerp(0.72, 0.98, u) * (1 + breath);
         yaw = lerp(-0.55, 0.22, u);
         pitch = lerp(0.14, 0.04, u);
       } else if (t < 4.35) {
@@ -1359,6 +1363,22 @@
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       ctx.drawImage(bgCanvas, 0, 0);
+
+      // Yig'ilish yakunida markazdan yoyiladigan nozik pushti nur.
+      if (t >= 2.08 && t <= 2.8) {
+        const glowU = smoothstep(2.08, 2.8, t);
+        const glowFade = Math.sin(glowU * Math.PI) * 0.34;
+        const glowRadius = lerp(90, 690, easeOutCubic(glowU));
+        const glow = ctx.createRadialGradient(CX, CY, 0, CX, CY, glowRadius);
+        glow.addColorStop(0, `rgba(255, 126, 183,${glowFade * 0.42})`);
+        glow.addColorStop(0.42, `rgba(232, 62, 117,${glowFade * 0.19})`);
+        glow.addColorStop(1, "rgba(232, 62, 117, 0)");
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
 
       // Floating bokeh parallax
       ctx.globalCompositeOperation = "lighter";
