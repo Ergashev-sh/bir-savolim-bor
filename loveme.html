@@ -769,7 +769,7 @@
     original: [
       { key: 'LIPS',  uz: 'LAB',  tint: [255, 104, 152], core: [255, 210, 224], glow: 'rgba(255, 78, 132, 0.72)',  badgeLang: 'HINDI' },
       { key: 'EYE',   uz: "KO'Z", tint: [224, 62, 108],  core: [255, 198, 214], glow: 'rgba(235, 58, 112, 0.78)',  badgeLang: 'FRENCH' },
-      { key: 'COLLAR',  uz: 'YOQA',  tint: [255, 196, 98],  core: [255, 248, 220], glow: 'rgba(255, 198, 92, 0.92)',  badgeLang: 'BENGALI' },
+      { key: 'COLLAR',  uz: 'COLLAR',  tint: [255, 196, 98],  core: [255, 248, 220], glow: 'rgba(255, 198, 92, 0.92)',  badgeLang: 'BENGALI' },
       { key: 'HAIR',  uz: 'SOCH', tint: [204, 126, 255], core: [242, 220, 255], glow: 'rgba(196, 112, 255, 0.75)', badgeLang: 'KOREAN' },
     ],
     bordo: [
@@ -1318,6 +1318,7 @@
     // Count the phrases actually painted; the HUD, POV and editor all reuse this value.
     const denseRowCount = state.density === 'ultra' ? 112 : state.density === 'high' ? 88 : 66;
     const rowH = H / denseRowCount;
+    const MOSAIC_WORD_GAP = 14; // One consistent horizontal gap for every mosaic phrase.
 
     const maskC = document.createElement('canvas');
     maskC.width = W; maskC.height = H;
@@ -1366,7 +1367,7 @@
         cmCtx.globalAlpha = 0.72 + rng() * 0.28;
         cmCtx.fillText(txt, x, y);
 
-        x += wText + (4 + rng() * 5);
+        x += wText + MOSAIC_WORD_GAP;
         totalWords++;
       }
     }
@@ -1390,12 +1391,14 @@
         cmCtx.fillStyle = entry.color;
         cmCtx.globalAlpha = 0.36;
         cmCtx.fillText(entry.text, x, y);
-        x += tw + 26 + rng() * 58;
+        x += tw + MOSAIC_WORD_GAP;
         totalWords++;
       }
     }
     cmCtx.globalAlpha = 1;
-    state.wordCount = totalWords;
+    // Freeze the generated phrase count once per bake. Camera zoom/culling never changes it.
+    const generatedWordCount = totalWords;
+    state.wordCount = generatedWordCount;
     if (state.povAuto) {
       const count = state.wordCount.toLocaleString();
       const pov = state.heroPhrase === 'Men seni sevaman'
@@ -1815,16 +1818,34 @@
       const tipX = W * 0.5 + (hs.x - cam.cx) * W * cam.zoom;
       const tipY = H * 0.5 + (hs.y - cam.cy) * H * cam.zoom;
       const screenR = radPx * cam.zoom;
-      // Find the actual phrase painted nearest to the cursor's portrait coordinate.
+      // Prefer a unique language for each hotspot, then choose the nearest phrase in it.
+      const hotspotLanguageOrder = ['HINDI', 'FRENCH', 'BENGALI', 'KOREAN'];
+      const usedHotspotLanguages = new Set(hotspotLanguageOrder.slice(0, Math.max(0, hs.activeIdx)));
+      let preferredLang = stop.badgeLang;
+      if (usedHotspotLanguages.has(preferredLang)) {
+        preferredLang = hotspotLanguageOrder.find((lang) => !usedHotspotLanguages.has(lang)) || preferredLang;
+      }
+      const languagePool = LANG_PHRASES.filter((entry) => entry.lang === preferredLang);
+      const preferredPhraseTexts = new Set(languagePool.map((entry) => entry.text));
       let activeWord = null;
       let activeWordScore = Infinity;
       const cursorImageX = hs.x * W;
       const cursorImageY = hs.y * H;
       for (const region of baked.wordRegions) {
+        if (!preferredPhraseTexts.has(region.text)) continue;
         const dx = region.x + region.w * 0.5 - cursorImageX;
         const dy = region.y - cursorImageY;
         const score = dx * dx + dy * dy * 1.45;
         if (score < activeWordScore) { activeWordScore = score; activeWord = region; }
+      }
+      // Fallback only when the selected language has no painted region.
+      if (!activeWord) {
+        for (const region of baked.wordRegions) {
+          const dx = region.x + region.w * 0.5 - cursorImageX;
+          const dy = region.y - cursorImageY;
+          const score = dx * dx + dy * dy * 1.45;
+          if (score < activeWordScore) { activeWordScore = score; activeWord = region; }
+        }
       }
 
       // Soft optical highlight follows the active portrait detail.
@@ -1934,7 +1955,7 @@
         const bx = clamp(tipX + 26, 20, W - bw - 20);
         const by = clamp(tipY + 42, 48, H - bh - 36);
         roundRect(ctx, bx, by, bw, bh, 8);
-        ctx.fillStyle = 'rgba(12, 8, 12, 0.88)';
+        ctx.fillStyle = 'rgba(5, 3, 7, 0.96)';
         ctx.fill();
         ctx.strokeStyle = `rgba(${tr},${tg},${tb},0.62)`;
         ctx.lineWidth = 1.5;
@@ -1945,7 +1966,12 @@
         ctx.fillText(labelText, bx + padX, by + bh * 0.5 + 1);
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = stop.glow;
-        ctx.shadowBlur = 5 * macroFxScale;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = 'rgba(0,0,0,1)';
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(0,0,0,0.98)';
+        ctx.strokeText(badgePhrase, bx + padX + labelW, by + bh * 0.5 + 1);
         ctx.fillText(badgePhrase, bx + padX + labelW, by + bh * 0.5 + 1);
         ctx.shadowBlur = 0;
         ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.9)`;
