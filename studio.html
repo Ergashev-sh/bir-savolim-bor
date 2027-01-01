@@ -753,6 +753,7 @@
     // ======== SPRITE CACHES ========
     let textSprites = [];
     let focusTextSprite = null;
+    let finalMosaicTextSprites = [];
 
     function hexToRgb(hex) {
       const n = parseInt(hex.replace("#", ""), 16);
@@ -760,23 +761,21 @@
     }
 
     // Har bir yurak nuqtasi alohida takrorlangan yozuv: yurakning o‘zi matndan quriladi.
-    function makeTextSprite(label, hex, fontStack = FONT_STACK) {
+    function makeTextSprite(label, hex, fontStack = FONT_STACK, fontSize = 16) {
       const displayLabel = label || "Ism";
-      const fontSize = 16;
       const tc = document.createElement("canvas");
       const tmp = tc.getContext("2d");
       tmp.font = `italic 700 ${fontSize}px ${fontStack}`;
       const tw = Math.ceil(tmp.measureText(displayLabel).width);
-      tc.width = Math.max(112, tw + 16);
-      tc.height = 30;
+      tc.width = Math.max(fontSize * 7, tw + Math.ceil(fontSize * 1.1));
+      tc.height = Math.ceil(fontSize * 1.9);
       const tctx = tc.getContext("2d");
       tctx.font = `italic 700 ${fontSize}px ${fontStack}`;
       tctx.textAlign = "center";
       tctx.textBaseline = "middle";
-      const [r, g, b] = hexToRgb(hex);
-      // Tez chiziladigan nozik to‘q kontur; shadowBlur ishlatilmaydi.
-      tctx.lineWidth = 1.1;
-      tctx.strokeStyle = "rgba(18, 12, 30, 0.82)";
+      // Nozik kontur harflarni quyuq fondan ajratadi; kuchli soyalar yo‘q.
+      tctx.lineWidth = Math.max(1, fontSize * 0.055);
+      tctx.strokeStyle = "rgba(35, 3, 18, 0.9)";
       tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
       tctx.fillStyle = hex;
       tctx.fillText(displayLabel, tc.width * 0.5, tc.height * 0.5);
@@ -817,7 +816,12 @@
       textSprites = FONT_FAMILIES.flatMap((family) =>
         pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + family + '", cursive'))
       );
-      focusTextSprite = makeTextSprite(currentName, "#ffffff", 'Georgia, "Times New Roman", serif');
+      focusTextSprite = makeTextSprite(currentName, "#ffffff", 'Georgia, "Times New Roman", serif', 20);
+      // Yakuniy ism uchun bitta nafis kalligrafik shrift va yorqin, uyg‘un atirgul ranglari.
+      const mosaicColors = ["#fff2f7", "#ffb4ce", "#ff83ad", "#f45b91", "#ffd5e3"];
+      finalMosaicTextSprites = mosaicColors.map((hex) =>
+        makeTextSprite(currentName, hex, '"Great Vibes", "Parisienne", cursive', 26)
+      );
       blurredTextSprites = textSprites.map((sprite) => [
         makeBlurredSprite(sprite, 6),
         makeBlurredSprite(sprite, 9),
@@ -1039,6 +1043,7 @@
         particles[i] = {
           isHeart,
           isTextStamp,
+          stampIndex: i,
           isSpark,
           fontIdx: i % FONT_FAMILIES.length,
           sx: Math.cos(ang) * dist,
@@ -1388,20 +1393,25 @@
         ctx.globalAlpha *= stampVisibility;
         const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
         const spriteIndex = fontOffset + p.colorIdx;
+        const mosaicPass = morphT >= 0.96 && dispT < 0.05;
+        // Yakuniy mozaikada nuqtalarning uchdan biri olib tashlanadi: yozuvlar nafas oladi.
+        if (mosaicPass && p.stampIndex % 3 === 0) return;
         const isFocused = closeupScene && camZoomForStamp > 2.2 && p.isFocusStamp;
-        const isBlurred = p.focusBlur > 1.5 && !isFocused;
+        const isBlurred = p.focusBlur > 1.5 && !isFocused && !mosaicPass;
         const blurLevel = p.focusBlur < 8 ? 0 : p.focusBlur < 10 ? 1 : 2;
         const cachedBlur = isBlurred ? blurredTextSprites[spriteIndex][blurLevel] : null;
-        const baseSprite = isFocused ? focusTextSprite : textSprites[spriteIndex];
+        const baseSprite = mosaicPass
+          ? finalMosaicTextSprites[p.colorIdx % finalMosaicTextSprites.length]
+          : (isFocused ? focusTextSprite : textSprites[spriteIndex]);
         const spr = isFocused ? focusTextSprite : (cachedBlur ? cachedBlur.canvas : baseSprite);
         const aspect = baseSprite.width / baseSprite.height;
-        // Yaqin planda bitta markaziy ism tiniq va yirik; qolganlari fon qatlamiga tushadi.
+        // Yakuniy yozuvlar yirikroq, bir xil kalligrafik shrift va nafis ranglarda.
         const alivePhase = smoothstep(11.05, 11.55, t) * (1 - smoothstep(12.48, 12.62, t));
         const pulse = 0.5 + 0.5 * Math.sin(t * (1.65 + p.twinkleFreq * 0.18) + p.twinklePhase);
         const isHighlightStamp = p.twinklePhase < 0.72;
-        const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.13 : 1;
-        const focusScale = isFocused ? 1.62 : (morphT >= 0.96 ? 0.94 : 1);
-        const th = Math.max(12, s * 0.88) * stampPulse * focusScale;
+        const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.08 : 1;
+        const focusScale = isFocused ? 1.62 : 1;
+        const th = (mosaicPass ? Math.max(22, s * 1.22) : Math.max(12, s * 0.88)) * stampPulse * focusScale;
         const stampAlpha = isFocused ? 1 : (closeupScene ? ctx.globalAlpha * 0.30 : ctx.globalAlpha);
         if (closeupScene && !isFocused) ctx.globalAlpha = stampAlpha;
         const tw = th * aspect;
@@ -1419,7 +1429,6 @@
           ctx.drawImage(spr, dx - 5.5 * trail, dy + 2.2 * trail, dw, dh);
           ctx.drawImage(spr, dx - 2.8 * trail, dy + 1.1 * trail, dw, dh);
         }
-        const mosaicPass = morphT >= 0.96 && dispT < 0.05;
         ctx.save();
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = stampAlpha;
