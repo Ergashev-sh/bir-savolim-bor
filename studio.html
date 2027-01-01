@@ -564,12 +564,7 @@
 
       <div class="audio-box">
         <div class="audio-top">
-          <label class="file-btn">
-            <span>♫ Musiqa tanlash</span>
-            <input id="audioInput" type="file" accept="audio/*" />
-          </label>
-          <span class="audio-name" id="audioName">Musiqa tanlanmagan (ixtiyoriy)</span>
-          <button type="button" class="btn-clear" id="clearAudioBtn">O‘chirish</button>
+          <span class="audio-name">♫ Loyiha musiqasi: Musiqa.mp3</span>
         </div>
         <div class="row-2" style="align-items:center;">
           <div class="field" style="gap:4px;">
@@ -644,9 +639,6 @@
     const nameInput = document.getElementById("nameInput");
     const paletteSelect = document.getElementById("paletteSelect");
     const fpsSelect = document.getElementById("fpsSelect");
-    const audioInput = document.getElementById("audioInput");
-    const audioNameEl = document.getElementById("audioName");
-    const clearAudioBtn = document.getElementById("clearAudioBtn");
     const audioOffsetInput = document.getElementById("audioOffset");
     const volumeRange = document.getElementById("volumeRange");
     const volLabel = document.getElementById("volLabel");
@@ -1577,8 +1569,10 @@
     let audioCtx = null;
     let mediaSource = null;
     let audioDest = null;
-    let hasAudioFile = false;
-    let audioObjectUrl = null;
+    const PROJECT_AUDIO_URL = "./Musiqa.mp3";
+    let hasAudioFile = true;
+    audioEl.src = PROJECT_AUDIO_URL;
+    audioEl.load();
 
     function ensureAudioGraph() {
       if (!hasAudioFile) return null;
@@ -1614,33 +1608,6 @@
         audioEl.pause();
       }
     }
-
-    audioInput.addEventListener("change", (ev) => {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
-      audioObjectUrl = URL.createObjectURL(file);
-      audioEl.src = audioObjectUrl;
-      audioEl.load();
-      hasAudioFile = true;
-      audioNameEl.textContent = file.name;
-      clearAudioBtn.classList.add("show");
-      setStatus(`Musiqa yuklandi: <strong>${escapeHtml(file.name)}</strong>`);
-    });
-
-    clearAudioBtn.addEventListener("click", () => {
-      audioEl.pause();
-      audioEl.removeAttribute("src");
-      if (audioObjectUrl) {
-        URL.revokeObjectURL(audioObjectUrl);
-        audioObjectUrl = null;
-      }
-      hasAudioFile = false;
-      audioInput.value = "";
-      audioNameEl.textContent = "Musiqa tanlanmagan (ixtiyoriy)";
-      clearAudioBtn.classList.remove("show");
-      setStatus("Musiqa olib tashlandi.");
-    });
 
     volumeRange.addEventListener("input", () => {
       const v = parseFloat(volumeRange.value) || 0;
@@ -1805,7 +1772,6 @@
       nameInput.disabled = locked;
       paletteSelect.disabled = locked;
       fpsSelect.disabled = locked;
-      audioInput.disabled = locked;
       scrubber.disabled = locked;
       cancelExportBtn.classList.toggle("show", locked);
       recIndicator.classList.toggle("active", locked);
@@ -1821,12 +1787,14 @@
     }
 
     async function buildExportAudioBuffer() {
-      if (!hasAudioFile || !audioInput.files || !audioInput.files[0]) return null;
+      if (!hasAudioFile) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) throw new Error("Bu brauzer audio dekodlashni qo‘llab-quvvatlamaydi.");
       const decodeContext = new AC();
       try {
-        const bytes = await audioInput.files[0].arrayBuffer();
+        const response = await fetch(PROJECT_AUDIO_URL);
+        if (!response.ok) throw new Error("Loyiha musiqasi yuklanmadi: Musiqa.mp3 faylini tekshiring.");
+        const bytes = await response.arrayBuffer();
         const decoded = await decodeContext.decodeAudioData(bytes.slice(0));
         const offset = Math.max(0, Number(audioOffsetInput.value) || 0);
         const sampleRate = decoded.sampleRate;
