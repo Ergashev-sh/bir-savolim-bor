@@ -564,7 +564,24 @@
             <option value="Montserrat">Montserrat — geometrik</option>
           </optgroup>
         </select>
-        <span class="hint">Tanlangan shrift yurakdagi yozuvlar va yakuniy ismga qo‘llanadi.</span>
+        <span class="hint">Birinchi shrift yurakning chap tomonidagi ismlarga qo‘llanadi.</span>
+      </div>
+      <div class="field">
+        <label for="fontSelect2">Ikkinchi shrift</label>
+        <select id="fontSelect2">
+          <option value="Allura" selected>Allura — yengil va nozik</option>
+          <option value="Parisienne">Parisienne — romantik imzo</option>
+          <option value="Dancing Script">Dancing Script — tabiiy qo‘lyozma</option>
+          <option value="Alex Brush">Alex Brush — bezakli kalligrafiya</option>
+          <option value="Great Vibes">Great Vibes — nafis klassik</option>
+          <option value="Playfair Display">Playfair Display — hashamatli</option>
+          <option value="Cormorant Garamond">Cormorant Garamond — nafis</option>
+          <option value="Cinzel">Cinzel — klassik va tantanali</option>
+          <option value="Lora">Lora — yumshoq serif</option>
+          <option value="Poppins">Poppins — zamonaviy</option>
+          <option value="Montserrat">Montserrat — geometrik</option>
+        </select>
+        <span class="hint">Ikkinchi shrift yurakning o‘ng tomonidagi ismlarga qo‘llanadi.</span>
       </div>
 
       <div class="row-2">
@@ -666,6 +683,7 @@
     const nameInput = document.getElementById("nameInput");
     const paletteSelect = document.getElementById("paletteSelect");
     const fontSelect = document.getElementById("fontSelect");
+    const fontSelect2 = document.getElementById("fontSelect2");
     const fpsSelect = document.getElementById("fpsSelect");
     const audioInput = document.getElementById("audioInput");
     const audioNameEl = document.getElementById("audioName");
@@ -736,6 +754,7 @@
 
     let activePaletteKey = "rosegold";
     let currentName = "Ism";
+    let secondaryFontName = "Allura";
 
     // ======== MATH & EASING ========
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -856,17 +875,17 @@
     }
 
     // Har bir yurak nuqtasi alohida takrorlangan yozuv: yurakning o‘zi matndan quriladi.
-    function makeTextSprite(label, hex) {
-      const displayLabel = "I LOVE YOU";
+    function makeTextSprite(label, hex, fontStack = FONT_STACK) {
+      const displayLabel = label || "Ism";
       const fontSize = 17;
       const tc = document.createElement("canvas");
       const tmp = tc.getContext("2d");
-      tmp.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
+      tmp.font = `italic 700 ${fontSize}px ${fontStack}`;
       const tw = Math.ceil(tmp.measureText(displayLabel).width);
       tc.width = Math.max(112, tw + 16);
       tc.height = 30;
       const tctx = tc.getContext("2d");
-      tctx.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
+      tctx.font = `italic 700 ${fontSize}px ${fontStack}`;
       tctx.textAlign = "center";
       tctx.textBaseline = "middle";
       const [r, g, b] = hexToRgb(hex);
@@ -887,7 +906,8 @@
       orbSprites = pal.colors.map((hex) => makeOrbSprite(hex, 64));
       sparkSprites = pal.colors.map((hex) => makeSparkSprite(hex, 72));
       coreAuraSprite = makeCoreAura(pal.colors[0], pal.colors[3]);
-      textSprites = pal.colors.map((hex) => makeTextSprite(currentName, hex));
+      textSprites = pal.colors.map((hex) => makeTextSprite(currentName, hex, FONT_STACK))
+        .concat(pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + secondaryFontName + '", cursive')));
     }
 
     // ======== PLUMP, ROUNDED 3D HEART GEOMETRY ========
@@ -1501,7 +1521,8 @@
       ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
 
       if (p.isHeart && morphT < 0.72 && dispT < 0.05) {
-        const spr = textSprites[p.colorIdx];
+        const fontOffset = p.x < 0 ? 0 : PALETTES[activePaletteKey].colors.length;
+        const spr = textSprites[fontOffset + p.colorIdx];
         const aspect = spr.width / spr.height;
         // Yaqin kamerada har bir yozuv alohida o‘qiladigan bo‘lib kattalashadi.
         const th = Math.max(12, s * 0.88);
@@ -1716,15 +1737,28 @@
     fontSelect.addEventListener("change", async () => {
       activeFontName = fontSelect.value;
       FONT_STACK = '"' + activeFontName + '", cursive';
-      setStatus("Shrift yuklanmoqda: <strong>" + escapeHtml(activeFontName) + "</strong>...");
+      setStatus("Birinchi shrift yuklanmoqda...");
       try {
         await document.fonts.load('italic 700 180px "' + activeFontName + '"');
+        await document.fonts.load('italic 700 180px "' + secondaryFontName + '"');
         await document.fonts.ready;
       } catch (_) {}
       rebuildSprites();
       buildCurvedNameAssets();
       render(currentTime);
-      setStatus("Tanlangan shrift: <strong>" + escapeHtml(activeFontName) + "</strong>.");
+      setStatus("Birinchi shrift: <strong>" + escapeHtml(activeFontName) + "</strong>.");
+    });
+
+    fontSelect2.addEventListener("change", async () => {
+      secondaryFontName = fontSelect2.value;
+      setStatus("Ikkinchi shrift yuklanmoqda...");
+      try {
+        await document.fonts.load('italic 700 180px "' + secondaryFontName + '"');
+        await document.fonts.ready;
+      } catch (_) {}
+      rebuildSprites();
+      render(currentTime);
+      setStatus("Ikkinchi shrift: <strong>" + escapeHtml(secondaryFontName) + "</strong>.");
     });
 
     paletteSelect.addEventListener("change", () => {
