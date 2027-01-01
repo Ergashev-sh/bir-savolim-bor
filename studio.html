@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0;400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Dancing+Script:wght@400;500;600;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0;400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Dancing+Script:wght@400;500;600;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <title>3D Yurak &amp; Ism Video Generator (14s • 1080×1920)</title>
   <style>
     :root {
@@ -774,17 +774,43 @@
       tctx.textAlign = "center";
       tctx.textBaseline = "middle";
       const [r, g, b] = hexToRgb(hex);
-      // O‘qilishi birinchi o‘rinda: kuchli neon glow o‘rniga nozik kontur.
-      tctx.shadowColor = `rgba(${r},${g},${b},0.22)`;
-      tctx.shadowBlur = 2;
+      // Tez chiziladigan nozik to‘q kontur; shadowBlur ishlatilmaydi.
       tctx.lineWidth = 1.1;
       tctx.strokeStyle = "rgba(18, 12, 30, 0.82)";
       tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
-      tctx.shadowBlur = 0;
       tctx.fillStyle = hex;
       tctx.fillText(displayLabel, tc.width * 0.5, tc.height * 0.5);
       return tc;
     }
+
+    // Blur sprite'lari render vaqtida filter hisoblamasdan, faqat sprite yangilanganda yaratiladi.
+    function makeBlurredSprite(source, radius) {
+      const padding = radius * 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = source.width + padding * 2;
+      canvas.height = source.height + padding * 2;
+      const c = canvas.getContext("2d");
+      c.globalCompositeOperation = "source-over";
+      c.globalAlpha = 0.34;
+      c.drawImage(source, padding, padding);
+
+      const rings = [
+        { distance: radius * 0.42, alpha: 0.075, count: 10 },
+        { distance: radius * 0.82, alpha: 0.035, count: 16 },
+        { distance: radius * 1.35, alpha: 0.018, count: 20 }
+      ];
+      for (const ring of rings) {
+        c.globalAlpha = ring.alpha;
+        for (let i = 0; i < ring.count; i++) {
+          const angle = (i / ring.count) * Math.PI * 2;
+          c.drawImage(source, padding + Math.cos(angle) * ring.distance, padding + Math.sin(angle) * ring.distance);
+        }
+      }
+      c.globalAlpha = 1;
+      return { canvas, padding };
+    }
+
+    let blurredTextSprites = [];
 
     function rebuildSprites() {
       const pal = PALETTES[activePaletteKey];
@@ -792,6 +818,11 @@
         pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + family + '", cursive'))
       );
       focusTextSprite = makeTextSprite(currentName, "#ffffff", 'Georgia, "Times New Roman", serif');
+      blurredTextSprites = textSprites.map((sprite) => [
+        makeBlurredSprite(sprite, 6),
+        makeBlurredSprite(sprite, 9),
+        makeBlurredSprite(sprite, 12)
+      ]);
     }
 
     // ======== PLUMP, ROUNDED 3D HEART GEOMETRY ========
@@ -1342,7 +1373,9 @@
 
     let currentRenderZoom = 1;
     function drawParticle(p, morphT, dispT, stampVisibility = 1, t = 0) {
-      if (p.pAlpha <= 0.015) return;
+      if (p.pAlpha < 0.04) return;
+      // Frustum culling: ekran tashqarisidagi zarrachaga drawImage chaqirilmaydi.
+      if (p.px < -100 || p.px > W + 100 || p.py < -100 || p.py > H + 100) return;
       const camZoomForStamp = currentRenderZoom;
       const closeupScene = camZoomForStamp > 1.8;
       const foregroundFxScale = closeupScene && !p.isTextStamp ? 0.30 : 1;
@@ -1357,7 +1390,9 @@
         const spriteIndex = fontOffset + p.colorIdx;
         const isFocused = closeupScene && camZoomForStamp > 2.2 && p.isFocusStamp;
         const isBlurred = p.focusBlur > 1.5 && !isFocused;
-        const spr = isFocused ? focusTextSprite : textSprites[spriteIndex];
+        const blurLevel = p.focusBlur < 8 ? 0 : p.focusBlur < 10 ? 1 : 2;
+        const cachedBlur = isBlurred ? blurredTextSprites[spriteIndex][blurLevel] : null;
+        const spr = isFocused ? focusTextSprite : (cachedBlur ? cachedBlur.canvas : textSprites[spriteIndex]);
         const aspect = spr.width / spr.height;
         // Yaqin planda bitta markaziy ism tiniq va yirik; qolganlari fon qatlamiga tushadi.
         const alivePhase = smoothstep(11.05, 11.55, t) * (1 - smoothstep(12.48, 12.62, t));
@@ -1369,7 +1404,7 @@
         const stampAlpha = isFocused ? 1 : (closeupScene ? ctx.globalAlpha * 0.30 : ctx.globalAlpha);
         if (closeupScene && !isFocused) ctx.globalAlpha = stampAlpha;
         const tw = th * aspect;
-        const pad = isBlurred ? 16 : 0;
+        const pad = cachedBlur ? cachedBlur.padding : 0;
         const dw = tw + pad * 2, dh = th + pad * 2;
         // Fokusdan tashqari yozuvlar bir-biriga yopishmasligi uchun yengil radial ajratish.
         const awayX = p.px - CX, awayY = p.py - CY;
@@ -1387,15 +1422,7 @@
         ctx.save();
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = stampAlpha;
-        if (isFocused) {
-          ctx.filter = "brightness(0) invert(1)";
-          ctx.shadowColor = "rgba(0,0,0,0.85)";
-          ctx.shadowBlur = 18;
-        } else if (isBlurred) {
-          ctx.filter = 'blur(' + clamp(p.focusBlur, 6, 12).toFixed(1) + 'px) sepia(0.65) saturate(1.7) hue-rotate(300deg)';
-        } else {
-          ctx.filter = "sepia(0.45) saturate(1.45) hue-rotate(305deg)";
-        }
+        // Rang va xiralik sprite ichida oldindan tayyorlangan; render vaqtida filter yo‘q.
         ctx.drawImage(spr, dx, dy, dw, dh);
         ctx.restore();
         // Hech qanday yulduzcha yoki bokeh overlay yo‘q: sahna faqat matn zarrachalaridan iborat.
