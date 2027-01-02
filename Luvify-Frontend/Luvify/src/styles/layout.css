@@ -189,15 +189,24 @@
 }
 @media (min-width: 1024px) {
   .app-shell {
-    max-width: 1200px;
-    width: min(100%, 1200px);
-    border-left: 1px solid rgba(255,255,255,.035);
-    border-right: 1px solid rgba(255,255,255,.035);
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    border: 0;
     background: rgba(8,8,16,.18);
   }
-  .app-header { padding: 13px 32px; gap: 22px; }
+  .app-header {
+    width: 100%;
+    padding: 14px clamp(24px, 4vw, 64px);
+    gap: 22px;
+  }
   .desktop-nav { display: flex; flex: 1; }
   .header-actions { gap: 12px; }
-  .main-content { padding: 24px 32px 48px; }
+  .main-content {
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 24px clamp(24px, 4vw, 64px) 52px;
+  }
   .bottom-nav-wrap { display: none; }
 }
