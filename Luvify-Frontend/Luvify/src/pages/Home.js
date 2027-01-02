@@ -1,7 +1,6 @@
 import { SERVICES } from '../data/templates.js';
 import { renderHeroBanner } from '../components/HeroBanner.js';
 import { renderTemplateCard } from '../components/TemplateCard.js';
-import { showToast } from '../components/Toast.js';
 
 export function renderHomePage(container, { onNavigate }) {
   container.innerHTML = `
@@ -25,16 +24,13 @@ export function renderHomePage(container, { onNavigate }) {
   };
   container.querySelector('#hero-explore-btn').onclick = () => onNavigate('pricing');
 
-  container.querySelectorAll('[data-open-service]').forEach((btn) => {
-    btn.onclick = () => {
-      const id = btn.dataset.openService;
-      const service = SERVICES.find((s) => s.id === id);
-      if (!service) return;
-      if (!service.available) {
-        onNavigate('museum');
-        return;
-      }
-      showToast(`${service.title} (${service.file}) — demo rejimda ochilmoqda ✨`, 'heart');
-    };
+  container.querySelectorAll('[data-open-service]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const service = SERVICES.find((item) => item.id === button.dataset.openService);
+      if (!service || !service.available || !service.file) return;
+
+      const target = new URL(service.file, document.baseURI);
+      window.location.assign(target.href);
+    });
   });
 }
