@@ -2,7 +2,7 @@ export const SERVICES = [
   {
     id: 'studio-3d',
     file: './studio.html',
-    audioFile: './Musiqa.mp3',
+    audioFile: './assets/audio/Musiqa.mp3',
     title: '3D Yurak Studiyasi',
     description: 'Ismlaringizdan sehrli 3D yurak va romantik Reels yarating.',
     priceLabel: 'Bepul sinov / 10 000 so‘m',
@@ -17,7 +17,7 @@ export const SERVICES = [
   {
     id: 'love-me',
     file: './loveme.html',
-    audioFile: './loveme.mp3',
+    audioFile: './assets/audio/loveme.mp3',
     title: 'Love Me',
     description: 'Ismingizni nafis romantik animatsiyaga aylantiring.',
     priceLabel: '10 000 so‘m',
