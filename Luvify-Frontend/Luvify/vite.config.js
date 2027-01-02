@@ -17,7 +17,7 @@ function copyStandalonePages() {
       mkdirSync(audioOutput, { recursive: true });
 
       for (const file of staticPages) {
-        copyFileSync(resolve(repositoryRoot, file), resolve(outputRoot, file));
+        copyFileSync(resolve(projectRoot, 'public/assets/ilova', file), resolve(outputRoot, 'assets/ilova', file));
       }
 
       for (const file of audioFiles) {
