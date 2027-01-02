@@ -1,0 +1,53 @@
+name: Luvify frontend build
+
+on:
+  push:
+    branches:
+      - main
+      - fix/desktop-mobile-responsive
+    paths:
+      - "Luvify-Frontend/Luvify/**"
+      - "studio.html"
+      - "loveme.html"
+      - "birsavol.html"
+      - "Musiqa.mp3"
+      - "loveme.mp3"
+      - ".github/workflows/luvify-build.yml"
+  pull_request:
+    paths:
+      - "Luvify-Frontend/Luvify/**"
+      - "studio.html"
+      - "loveme.html"
+      - "birsavol.html"
+      - "Musiqa.mp3"
+      - "loveme.mp3"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Luvify-Frontend/Luvify
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Luvify-Frontend/Luvify/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build production bundle
+        run: npm run build
+      - name: Verify standalone pages and audio
+        run: |
+          test -f dist/index.html
+          test -f dist/studio.html
+          test -f dist/loveme.html
+          test -f dist/birsavol.html
+          test -f dist/Musiqa.mp3
+          test -f dist/loveme.mp3
+          test -f dist/assets/audio/Musiqa.mp3
+          test -f dist/assets/audio/loveme.mp3
