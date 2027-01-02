@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0;400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Dancing+Script:wght@400;500;600;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <title>3D Yurak &amp; Ism Video Generator (14s • 1080×1920)</title>
+  <style>
+    :root {
+      --bg-0: #060208;
+      --bg-1: #110615;
+      --panel: rgba(24, 10, 26, 0.84);
+      --panel-border: rgba(255, 130, 178, 0.24);
+      --pink: #ff5d9e;
+      --rose: #ff8fb8;
+      --gold: #f5ca7a;
+      --ivory: #fff3f8;
+      --muted: #b898aa;
+      --danger: #ff6b81;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 22% 18%, #260b24 0%, #0d0410 46%, #050207 100%);
+      color: var(--ivory);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1180px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(290px, 430px) minmax(300px, 1fr);
+      gap: 22px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 405px;
+      aspect-ratio: 9 / 16;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #07020a;
+      border: 1px solid rgba(255, 150, 190, 0.3);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(245, 202, 122, 0.14) inset,
+        0 0 42px rgba(255, 93, 158, 0.14);
+    }
+
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #07020a;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      background: rgba(10, 3, 14, 0.68);
+      border: 1px solid rgba(255, 158, 194, 0.28);
+      color: var(--ivory);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .badge.gold {
+      border-color: rgba(245, 202, 122, 0.38);
+      color: var(--gold);
+    }
+
+    .hud-rec {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(26, 6, 16, 0.85);
+      border: 1px solid rgba(255, 93, 158, 0.55);
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .hud-rec.active {
+      display: inline-flex;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff477e;
+      animation: pulseDot 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { opacity: 0.45; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+
+    .timeline-bar {
+      width: 100%;
+      max-width: 405px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scrubber {
+      width: 100%;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,93,158,0.28), rgba(245,202,122,0.28));
+      outline: none;
+      cursor: pointer;
+    }
+
+    .scrubber::-webkit-slider-thumb {
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      border: 2px solid #160717;
+      box-shadow: 0 0 10px rgba(255, 93, 158, 0.65);
+      cursor: pointer;
+    }
+
+    .scrubber::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      border: 2px solid #160717;
+      cursor: pointer;
+    }
+
+    .time-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+    }
+
+    .title-row h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(100deg, #fff5f9 0%, #ff9ec4 52%, #f5ca7a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+
+    .title-row p {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: var(--rose);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field label span.hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 143, 184, 0.28);
+      background: rgba(12, 5, 16, 0.78);
+      color: var(--ivory);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255, 93, 158, 0.16);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .audio-box {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(245, 202, 122, 0.36);
+      background: rgba(15, 6, 18, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(245, 202, 122, 0.14);
+      border: 1px solid rgba(245, 202, 122, 0.42);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .file-btn:hover {
+      background: rgba(245, 202, 122, 0.22);
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .audio-name {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid rgba(255, 107, 129, 0.4);
+      color: var(--danger);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-clear.show {
+      display: inline-block;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.18s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    button.btn:active {
+      transform: scale(0.98);
+    }
+
+    button.btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-play {
+      background: rgba(255, 93, 158, 0.18);
+      border: 1px solid rgba(255, 93, 158, 0.48);
+      color: var(--ivory);
+    }
+
+    .btn-pause {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--ivory);
+    }
+
+    .btn-export {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 15px;
+      background: linear-gradient(110deg, #ff4b8b 0%, #ff7fa8 50%, #f5ca7a 100%);
+      color: #160512;
+      box-shadow: 0 10px 28px rgba(255, 75, 139, 0.34);
+    }
+
+    .btn-cancel {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 13px;
+      background: rgba(255, 107, 129, 0.15);
+      border: 1px solid rgba(255, 107, 129, 0.45);
+      color: #ff99a8;
+      display: none;
+    }
+
+    .btn-cancel.show {
+      display: inline-flex;
+    }
+
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-wrap.show {
+      display: flex;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), var(--gold));
+      transition: width 0.1s linear;
+    }
+
+    .status-box {
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(12, 5, 16, 0.7);
+      border: 1px solid rgba(255, 150, 190, 0.18);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-box a.dl-link {
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .phases-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .phase-chip {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 150, 190, 0.15);
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.25;
+      transition: all 0.2s ease;
+    }
+
+    .phase-chip strong {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ivory);
+      margin-bottom: 1px;
+    }
+
+    .phase-chip.active {
+      border-color: rgba(255, 93, 158, 0.65);
+      background: rgba(255, 93, 158, 0.16);
+      color: var(--gold);
+    }
+
+    .note {
+      font-size: 11px;
+      color: #9e7f91;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 16px;
+      }
+      .phone-frame, .timeline-bar {
+        max-width: 340px;
+      }
+      .panel {
+        padding: 18px;
+      }
+      .phases-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Left: 1080x1920 9:16 Stage -->
+    <div class="stage-wrap">
+      <div class="phone-frame">
+        <canvas id="stage" width="1080" height="1920"></canvas>
+        <div class="hud-top">
+          <div class="badge" id="phaseBadge">Yig‘ilish</div>
+          <div class="badge gold" id="fpsBadge">FPS: --</div>
+        </div>
+        <div class="hud-rec" id="recIndicator">
+          <span class="rec-dot"></span>
+          <span id="recLabel">Yozilmoqda... 0.0s</span>
+        </div>
+      </div>
+
+      <div class="timeline-bar">
+        <input id="scrubber" class="scrubber" type="range" min="0" max="14" step="0.02" value="0" aria-label="Animatsiya vaqti" />
+        <div class="time-meta">
+          <span id="timeNow">0.00 s</span>
+          <span>1080 × 1920 • 14.00 s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Controls -->
+    <div class="panel">
+      <div class="title-row">
+        <h1>3D Yurak &amp; Ism Generator</h1>
+        <p>14 soniyali romantik yurak animatsiyasi, tanlanadigan shriftlar, kamera yaqinlashuvi va egilgan 3D ism animatsiyasi.</p>
+      </div>
+
+      <div class="field">
+        <label for="nameInput">
+          Ism yoki juftlik nomi
+          <span class="hint">Masalan: Ism, Malika, Ali &amp; Laylo</span>
+        </label>
+        <input id="nameInput" type="text" value="Ism" maxlength="28" placeholder="Ism kiriting..." />
+      </div>
+
+      <div class="note">Har bir ism avtomatik ravishda turli romantik va elegant shriftlarda yoziladi. Shriftlar yurak bo‘ylab aralash joylashadi.</div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="paletteSelect">Rang mavzusi</label>
+          <select id="paletteSelect">
+            <option value="rosegold" selected>Pushti &amp; Oltin</option>
+            <option value="crimson">Qizil &amp; Yoqut</option>
+            <option value="blossom">Oq-Pushti &amp; Marvarid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fpsSelect">Eksport FPS</label>
+          <select id="fpsSelect">
+            <option value="30" selected>30 FPS • 420 kadr</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="audio-box">
+        <div class="audio-top">
+          <span class="audio-name">♫ Loyiha musiqasi: Musiqa.mp3</span>
+        </div>
+        <div class="row-2" style="align-items:center;">
+          <div class="field" style="gap:4px;">
+            <label for="audioOffset" style="font-size:11px;">Musiqa boshlash soniyasi</label>
+            <input id="audioOffset" type="number" min="0" max="600" step="0.5" value="0" />
+          </div>
+          <div class="field" style="gap:4px;">
+            <label for="volumeRange" style="font-size:11px;">Ovoz balandligi (<span id="volLabel">90%</span>)</label>
+            <input id="volumeRange" class="scrubber" type="range" min="0" max="1" step="0.05" value="0.9" />
+          </div>
+        </div>
+      </div>
+
+      <div class="phases-list" id="phaseChips">
+        <div class="phase-chip active" data-p="0"><strong>0–2.8s</strong>Yig‘ilish</div>
+        <div class="phase-chip" data-p="1"><strong>2.8–5.2s</strong>Birinchi ism</div>
+        <div class="phase-chip" data-p="2"><strong>5.2–7.5s</strong>Uzoqlashish</div>
+        <div class="phase-chip" data-p="3"><strong>7.5–12.6s</strong>3D Ism</div>
+        <div class="phase-chip" data-p="4"><strong>12.6–14s</strong>Tarqalish</div>
+      </div>
+
+      <div class="btn-grid">
+        <button type="button" class="btn btn-play" id="replayBtn">↻ Ijro / Qayta boshlash</button>
+        <button type="button" class="btn btn-pause" id="pauseBtn">❚❚ To‘xtatish</button>
+      </div>
+
+      <button type="button" class="btn btn-export" id="exportBtn">⬇ Video yuklab olish (1080×1920 • 14s)</button>
+      <button type="button" class="btn btn-cancel" id="cancelExportBtn">✕ Eksportni bekor qilish</button>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="time-meta">
+          <span id="progressText">Tayyorlanmoqda...</span>
+          <span id="codecText">MP4/WebM</span>
+        </div>
+      </div>
+
+      <div class="status-box" id="statusBox">
+        <span id="statusText">Tayyor. Ko‘rish uchun <strong>Space</strong>, qayta boshlash uchun <strong>R</strong> bosing.</span>
+      </div>
+
+      <div class="note">
+        Eksport: aniq <strong>420 kadr • 30 FPS • 14 soniya • MP4 (H.264)</strong>. WebM fallback yo‘q: qurilmada MP4 kodlash qo‘llanmasa, eksport xato bilan to‘xtaydi. MP4 kodlovchi kutubxonasini yuklash uchun internet kerak.
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioEl" preload="auto" style="display:none;"></audio>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ======== CONSTANTS ========
+    const W = 1080;
+    const H = 1920;
+    const CX = W * 0.5;
+    const CY = H * 0.49;
+    const DURATION = 14.0;
+    const FOV = 1050;
+    const HEART_COUNT = 1900;
+    const EXTRA_DUST = 240;
+    const TOTAL_P = HEART_COUNT + EXTRA_DUST;
+    const BOKEH_COUNT = 68;
+    const SLICE_COUNT = 54;
+    const FONT_FAMILIES = ["Great Vibes", "Allura", "Parisienne", "Dancing Script", "Alex Brush", "Playfair Display", "Cormorant Garamond", "Cinzel", "Lora", "Poppins", "Montserrat"];
+    const FONT_STACK = '"Great Vibes", cursive';
+
+    // ======== DOM ========
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const nameInput = document.getElementById("nameInput");
+    const paletteSelect = document.getElementById("paletteSelect");
+    const fpsSelect = document.getElementById("fpsSelect");
+    const audioOffsetInput = document.getElementById("audioOffset");
+    const volumeRange = document.getElementById("volumeRange");
+    const volLabel = document.getElementById("volLabel");
+    const scrubber = document.getElementById("scrubber");
+    const timeNowEl = document.getElementById("timeNow");
+    const phaseBadge = document.getElementById("phaseBadge");
+    const fpsBadge = document.getElementById("fpsBadge");
+    const replayBtn = document.getElementById("replayBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const cancelExportBtn = document.getElementById("cancelExportBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const codecText = document.getElementById("codecText");
+    const statusText = document.getElementById("statusText");
+    const recIndicator = document.getElementById("recIndicator");
+    const recLabel = document.getElementById("recLabel");
+    const audioEl = document.getElementById("audioEl");
+    const phaseChips = Array.from(document.querySelectorAll(".phase-chip"));
+
+    // ======== PALETTES ========
+    const PALETTES = {
+      rosegold: {
+        bgTop: "#080003",
+        bgMid: "#1f020b",
+        bgBot: "#3d0415",
+        aura: "rgba(110, 8, 34, 0.04)",
+        auraGold: "rgba(120, 12, 38, 0.015)",
+        colors: ["#ff8fbd", "#f45b91", "#e83e75", "#c72c68", "#ffb6d0"],
+        faceGrad: ["#fff7fb", "#ffc7dc", "#f7ce83"],
+        sideTop: "#c94c82",
+        sideMid: "#8d2656",
+        sideDeep: "#43102d",
+        ring: "rgba(255, 165, 198, "
+      },
+      crimson: {
+        bgTop: "#080003",
+        bgMid: "#1f020b",
+        bgBot: "#3d0415",
+        aura: "rgba(110, 8, 34, 0.04)",
+        auraGold: "rgba(120, 12, 38, 0.015)",
+        colors: ["#ff6b8a", "#ef476f", "#d92f62", "#b91f55", "#ff9eae"],
+        faceGrad: ["#fff5f6", "#ff9db0", "#ffd187"],
+        sideTop: "#b81d45",
+        sideMid: "#7a0e2c",
+        sideDeep: "#380414",
+        ring: "rgba(255, 110, 140, "
+      },
+      blossom: {
+        bgTop: "#080003",
+        bgMid: "#1f020b",
+        bgBot: "#3d0415",
+        aura: "rgba(110, 8, 34, 0.04)",
+        auraGold: "rgba(120, 12, 38, 0.015)",
+        colors: ["#ff9ad2", "#f36ba8", "#df4b91", "#c9367d", "#ffc1df"],
+        faceGrad: ["#ffffff", "#ffd8ef", "#f8dfa6"],
+        sideTop: "#c574a8",
+        sideMid: "#7b4174",
+        sideDeep: "#351738",
+        ring: "rgba(255, 200, 232, "
+      }
+    };
+
+    let activePaletteKey = "rosegold";
+    let currentName = "Ism";
+    let secondaryFontName = "Allura";
+
+    // ======== MATH & EASING ========
+    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInCubic = (t) => t * t * t;
+    const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+
+    let rngSeed = 20270101;
+    function seedRng(s) { rngSeed = s >>> 0; }
+    function rand() {
+      rngSeed = (rngSeed * 1664525 + 1013904223) >>> 0;
+      return rngSeed / 4294967296;
+    }
+
+    // ======== BAKED BACKGROUND ========
+    const bgCanvas = document.createElement("canvas");
+    bgCanvas.width = W;
+    bgCanvas.height = H;
+    const bgCtx = bgCanvas.getContext("2d");
+
+    function bakeBackground() {
+      const pal = PALETTES[activePaletteKey];
+      const g = bgCtx.createRadialGradient(CX, CY, 80, CX, CY, 1320);
+      g.addColorStop(0, "#3d0415");
+      g.addColorStop(0.48, "#1f020b");
+      g.addColorStop(1, "#080003");
+      bgCtx.fillStyle = g;
+      bgCtx.fillRect(0, 0, W, H);
+
+      // Yozuvlardan tashqari dekorativ atmosfera chizilmaydi.
+
+      const vig = bgCtx.createRadialGradient(CX, CY, 340, CX, CY, 1180);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(2,0,5,0.68)");
+      bgCtx.fillStyle = vig;
+      bgCtx.fillRect(0, 0, W, H);
+    }
+
+    // ======== SPRITE CACHES ========
+    let textSprites = [];
+    let focusTextSprite = null;
+    let finalMosaicTextSprites = [];
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.replace("#", ""), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    // Har bir yurak nuqtasi alohida takrorlangan yozuv: yurakning o‘zi matndan quriladi.
+    function makeTextSprite(label, hex, fontStack = FONT_STACK, fontSize = 16) {
+      const displayLabel = label || "Ism";
+      const tc = document.createElement("canvas");
+      const tmp = tc.getContext("2d");
+      tmp.font = `italic 700 ${fontSize}px ${fontStack}`;
+      const tw = Math.ceil(tmp.measureText(displayLabel).width);
+      tc.width = Math.max(fontSize * 7, tw + Math.ceil(fontSize * 1.1));
+      tc.height = Math.ceil(fontSize * 1.9);
+      const tctx = tc.getContext("2d");
+      tctx.font = `italic 700 ${fontSize}px ${fontStack}`;
+      tctx.textAlign = "center";
+      tctx.textBaseline = "middle";
+      // Nozik kontur harflarni quyuq fondan ajratadi; kuchli soyalar yo‘q.
+      tctx.lineWidth = Math.max(1, fontSize * 0.055);
+      tctx.strokeStyle = "rgba(35, 3, 18, 0.9)";
+      tctx.strokeText(displayLabel, tc.width * 0.5, tc.height * 0.5);
+      tctx.fillStyle = hex;
+      tctx.fillText(displayLabel, tc.width * 0.5, tc.height * 0.5);
+      return tc;
+    }
+
+    // Blur sprite'lari render vaqtida filter hisoblamasdan, faqat sprite yangilanganda yaratiladi.
+    function makeBlurredSprite(source, radius) {
+      const padding = radius * 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = source.width + padding * 2;
+      canvas.height = source.height + padding * 2;
+      const c = canvas.getContext("2d");
+      c.globalCompositeOperation = "source-over";
+      c.globalAlpha = 0.34;
+      c.drawImage(source, padding, padding);
+
+      const rings = [
+        { distance: radius * 0.42, alpha: 0.075, count: 10 },
+        { distance: radius * 0.82, alpha: 0.035, count: 16 },
+        { distance: radius * 1.35, alpha: 0.018, count: 20 }
+      ];
+      for (const ring of rings) {
+        c.globalAlpha = ring.alpha;
+        for (let i = 0; i < ring.count; i++) {
+          const angle = (i / ring.count) * Math.PI * 2;
+          c.drawImage(source, padding + Math.cos(angle) * ring.distance, padding + Math.sin(angle) * ring.distance);
+        }
+      }
+      c.globalAlpha = 1;
+      return { canvas, padding };
+    }
+
+    let blurredTextSprites = [];
+
+    function rebuildSprites() {
+      const pal = PALETTES[activePaletteKey];
+      textSprites = FONT_FAMILIES.flatMap((family) =>
+        pal.colors.map((hex) => makeTextSprite(currentName, hex, '"' + family + '", cursive'))
+      );
+      focusTextSprite = makeTextSprite(currentName, "#ffffff", 'Georgia, "Times New Roman", serif', 20);
+      // Yakuniy ism uchun bitta nafis kalligrafik shrift va yorqin, uyg‘un atirgul ranglari.
+      const mosaicColors = ["#fffaff", "#ffd2e2"];
+      finalMosaicTextSprites = mosaicColors.map((hex) =>
+        makeTextSprite(currentName, hex, '"Great Vibes", "Parisienne", cursive', 26)
+      );
+      blurredTextSprites = textSprites.map((sprite) => [
+        makeBlurredSprite(sprite, 6),
+        makeBlurredSprite(sprite, 9),
+        makeBlurredSprite(sprite, 12)
+      ]);
+    }
+
+    // ======== PLUMP, ROUNDED 3D HEART GEOMETRY ========
+    function heartPoint2D(t) {
+      const st = Math.sin(t);
+      const x = 15.2 * (st * st * st) + 1.15 * st;
+      const y =
+        13.2 * Math.cos(t) -
+        4.05 * Math.cos(2 * t) -
+        1.45 * Math.cos(3 * t) -
+        0.48 * Math.cos(4 * t) +
+        1.65;
+      return [x / 16.4, y / 15.6];
+    }
+
+    function buildHeartTargets(count) {
+      seedRng(771234);
+      const targets = new Array(count);
+      const scaleX = 338;
+      const scaleY = 332;
+      const scaleZ = 225;
+
+      const rimCount = Math.floor(count * 0.10);
+      const shellCount = count - rimCount;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+
+      for (let i = 0; i < count; i++) {
+        let hx, hy, hz;
+        if (i < rimCount) {
+          const t = (i / rimCount) * Math.PI * 2 + (rand() - 0.5) * 0.055;
+          const [px, py] = heartPoint2D(t);
+          const rr = 0.93 + rand() * 0.085;
+          hx = px * rr * scaleX + (rand() - 0.5) * 13;
+          hy = -py * rr * scaleY + (rand() - 0.5) * 13;
+          hz = (rand() - 0.5) * 58;
+        } else if (i < rimCount + shellCount) {
+          const k = i - rimCount;
+          const t = (k * golden * 19.0) % (Math.PI * 2);
+          const u = (k + 0.5) / shellCount;
+          const lat = Math.acos(1 - 2 * u);
+          const side = k % 2 === 0 ? 1 : -1;
+          const r = 0.12 + 0.88 * Math.pow(Math.sin(lat), 0.72);
+          const [px, py] = heartPoint2D(t);
+          const belly = 1.0 + 0.16 * Math.max(0, py + 0.25);
+          const dome = Math.sqrt(Math.max(0, 1 - Math.pow(r, 2.05))) * belly;
+          hx = px * r * scaleX + (rand() - 0.5) * 15;
+          hy = -py * r * scaleY + (rand() - 0.5) * 15;
+          hz = side * dome * scaleZ * (0.90 + rand() * 0.20);
+        } else {
+          const t = rand() * Math.PI * 2;
+          const r = 0.1 + 0.8 * Math.pow(rand(), 0.58);
+          const [px, py] = heartPoint2D(t);
+          const dome = Math.sqrt(Math.max(0, 1 - r * r));
+          hx = px * r * scaleX;
+          hy = -py * r * scaleY;
+          hz = (rand() * 2 - 1) * dome * scaleZ * 0.82;
+        }
+        targets[i] = { x: hx, y: hy, z: hz };
+      }
+      return targets;
+    }
+
+    // ======== CURVED 3D EXTRUDED "MONOTYPE CORSIVA" NAME ========
+    const nameTex = {
+      width: 940,
+      height: 460,
+      front: document.createElement("canvas"),
+      sideTop: document.createElement("canvas"),
+      sideMid: document.createElement("canvas"),
+      sideDeep: document.createElement("canvas"),
+      targets: []
+    };
+
+    function splitNameLines(raw) {
+      const txt = (raw || "Ism").trim() || "Ism";
+      if (txt.includes("&") && txt.length > 9) {
+        const idx = txt.indexOf("&");
+        const left = txt.slice(0, idx).trim();
+        const right = txt.slice(idx + 1).trim();
+        if (left && right) return [left + " &", right];
+      }
+      if (txt.length > 15 && txt.includes(" ")) {
+        const mid = Math.floor(txt.length / 2);
+        let best = -1, bestDist = 999;
+        for (let i = 0; i < txt.length; i++) {
+          if (txt[i] === " " && Math.abs(i - mid) < bestDist) {
+            best = i; bestDist = Math.abs(i - mid);
+          }
+        }
+        if (best > 0) return [txt.slice(0, best).trim(), txt.slice(best + 1).trim()];
+      }
+      return [txt];
+    }
+
+    function buildCurvedNameAssets() {
+      const pal = PALETTES[activePaletteKey];
+      const nw = nameTex.width;
+      const nh = nameTex.height;
+      const lines = splitNameLines(currentName);
+
+      const probe = document.createElement("canvas");
+      probe.width = nw; probe.height = nh;
+      const pctx = probe.getContext("2d");
+      let fontSize = lines.length > 1 ? 156 : 210;
+      const maxWidth = nw - 96;
+      while (fontSize > 66) {
+        pctx.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
+        const widest = Math.max(...lines.map((ln) => pctx.measureText(ln).width));
+        if (widest <= maxWidth) break;
+        fontSize -= 4;
+      }
+
+      const lineH = fontSize * 1.12;
+      const startY = nh * 0.5 - ((lines.length - 1) * lineH) * 0.5;
+
+      function paintMaskLayer(cvs, fillStyle, strokeStyle, strokeW) {
+        cvs.width = nw; cvs.height = nh;
+        const c = cvs.getContext("2d");
+        c.clearRect(0, 0, nw, nh);
+        c.font = `italic 700 ${fontSize}px ${FONT_STACK}`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.lineJoin = "round";
+        for (let i = 0; i < lines.length; i++) {
+          const ly = startY + i * lineH;
+          if (strokeStyle && strokeW > 0) {
+            c.strokeStyle = strokeStyle;
+            c.lineWidth = strokeW;
+            c.strokeText(lines[i], nw * 0.5, ly);
+          }
+          c.fillStyle = fillStyle;
+          c.fillText(lines[i], nw * 0.5, ly);
+        }
+      }
+
+      const fg = pctx.createLinearGradient(0, startY - fontSize * 0.65, 0, startY + (lines.length - 1) * lineH + fontSize * 0.65);
+      fg.addColorStop(0.0, pal.faceGrad[0]);
+      fg.addColorStop(0.48, pal.faceGrad[1]);
+      fg.addColorStop(1.0, pal.faceGrad[2]);
+
+      paintMaskLayer(nameTex.front, fg, "rgba(255,255,255,0.45)", 2.2);
+      paintMaskLayer(nameTex.sideTop, pal.sideTop, pal.sideTop, 3.0);
+      paintMaskLayer(nameTex.sideMid, pal.sideMid, pal.sideMid, 3.5);
+      paintMaskLayer(nameTex.sideDeep, pal.sideDeep, pal.sideDeep, 4.0);
+
+      const maskCtx = nameTex.front.getContext("2d");
+      const img = maskCtx.getImageData(0, 0, nw, nh).data;
+      const solidPts = [];
+      const edgePts = [];
+      // Yirikroq qadam: mozaika ichidagi matn markazlari bir-biridan uzoqroq joylashadi.
+      const step = 6;
+      for (let y = 4; y < nh - 4; y += step) {
+        for (let x = 4; x < nw - 4; x += step) {
+          const a = img[(y * nw + x) * 4 + 3];
+          if (a > 110) {
+            const aL = img[(y * nw + (x - step)) * 4 + 3];
+            const aR = img[(y * nw + (x + step)) * 4 + 3];
+            const aU = img[((y - step) * nw + x) * 4 + 3];
+            const aD = img[((y + step) * nw + x) * 4 + 3];
+            const tx = x - nw * 0.5;
+            const ty = y - nh * 0.5;
+            if (aL < 90 || aR < 90 || aU < 90 || aD < 90) {
+              edgePts.push([tx, ty]);
+            } else {
+              solidPts.push([tx, ty]);
+            }
+          }
+        }
+      }
+
+      // Convex 3D cylindrical curve: center closer (-65 z), edges curving back (+100 z)
+      seedRng(884211);
+      const targets = new Array(HEART_COUNT);
+      const fallback = edgePts.length > 0 ? edgePts : (solidPts.length > 0 ? solidPts : [[0, 0]]);
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const useEdge = i < HEART_COUNT * 0.58 && edgePts.length > 0;
+        const src = useEdge ? edgePts : (solidPts.length > 0 ? solidPts : fallback);
+        const p = src[Math.floor(rand() * src.length)];
+        const normX = p[0] / (nw * 0.45);
+        const arcZ = normX * normX * 165 - 65 + (rand() - 0.5) * 20;
+        const arcY = p[1] - (1 - normX * normX) * 24;
+        targets[i] = { x: p[0], y: arcY, z: arcZ };
+      }
+      nameTex.targets = targets;
+    }
+
+    // ======== PARTICLES & BOKEH ========
+    let particles = [];
+    const orderIdx = new Int32Array(TOTAL_P);
+    const sortByDepthDesc = (a, b) => particles[b].pz - particles[a].pz;
+    const heartTargets = buildHeartTargets(HEART_COUNT);
+
+    function initParticles() {
+      seedRng(12042027);
+      particles = new Array(TOTAL_P);
+      for (let i = 0; i < TOTAL_P; i++) {
+        const isHeart = i < HEART_COUNT;
+        const isTextStamp = isHeart;
+        const isSpark = !isHeart && rand() < 0.12;
+
+        const ang = rand() * Math.PI * 2;
+        const elev = (rand() - 0.5) * Math.PI;
+        const dist = isHeart ? 560 + rand() * 760 : 280 + rand() * 520;
+        const dAng = rand() * Math.PI * 2;
+        const dSpd = 180 + rand() * 540;
+
+        const ht = isHeart
+          ? heartTargets[i]
+          : {
+              x: Math.cos(ang) * Math.cos(elev) * dist,
+              y: Math.sin(elev) * dist * 0.9,
+              z: Math.sin(ang) * Math.cos(elev) * dist * 0.65
+            };
+
+        particles[i] = {
+          isHeart,
+          isTextStamp,
+          stampIndex: i,
+          isSpark,
+          fontIdx: i % FONT_FAMILIES.length,
+          sx: Math.cos(ang) * dist,
+          sy: Math.sin(elev) * dist * 1.15 - 60,
+          sz: Math.sin(ang) * dist * 0.85,
+          hx: ht.x, hy: ht.y, hz: ht.z,
+          nx: 0, ny: 0, nz: 0,
+          dx: Math.cos(dAng) * dSpd,
+          dy: -240 - rand() * 480 + Math.sin(dAng) * 140,
+          dz: (rand() - 0.5) * 480,
+          colorIdx: Math.floor(rand() * 5),
+          golden: rand() < 0.27,
+          size: isTextStamp ? (12 + rand() * 5) : isSpark ? (6 + rand() * 5) : (isHeart ? 11 + rand() * 17 : 8 + rand() * 16),
+          delay: rand(),
+          twinkleFreq: 2.2 + rand() * 4.2,
+          twinklePhase: rand() * Math.PI * 2,
+          swirlDir: rand() < 0.5 ? -1 : 1,
+          px: 0, py: 0, pz: 0, pScale: 1, pAlpha: 0
+        };
+        orderIdx[i] = i;
+      }
+
+      applyNameTargets();
+    }
+
+    function applyNameTargets() {
+      const nt = nameTex.targets;
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const p = particles[i];
+        const t = nt[i];
+        p.nx = t.x; p.ny = t.y; p.nz = t.z;
+      }
+    }
+
+    // ======== HEARTBEAT & CAMERA (14.0s) ========
+    function pulseBump(t, center, width) {
+      const d = (t - center) / width;
+      return d > -3.5 && d < 3.5 ? Math.exp(-d * d) : 0;
+    }
+
+    function getHeartbeat() { return 1.0; }
+
+    function findFocusPoint(fontIdx, preferredX) {
+      let best = heartTargets[0], bestScore = Infinity;
+      for (let i = fontIdx; i < HEART_COUNT; i += FONT_FAMILIES.length) {
+        const p = heartTargets[i];
+        const score = Math.abs(p.x - preferredX) + Math.abs(p.z + 95) * 0.65 + Math.abs(p.y + 10) * 0.18;
+        if (score < bestScore) { bestScore = score; best = p; }
+      }
+      return best;
+    }
+
+    const FIRST_NAME_FOCUS = findFocusPoint(0, -135);
+    const SECOND_NAME_FOCUS = findFocusPoint(5, 135);
+    const FIRST_NAME_FOCUS_INDEX = heartTargets.indexOf(FIRST_NAME_FOCUS);
+    const SECOND_NAME_FOCUS_INDEX = heartTargets.indexOf(SECOND_NAME_FOCUS);
+
+    function getCamera(t) {
+      let zoom = 0.98, yaw = 0, pitch = 0;
+      let focusX = 0, focusY = -8, focusZ = 145;
+      if (t < 2.5) {
+        const u = easeOutQuart(clamp(t / 2.5, 0, 1));
+        const breath = t > 1.9 ? Math.sin(smoothstep(1.9, 2.5, t) * Math.PI) * 0.012 : 0;
+        zoom = lerp(0.72, 0.98, u) * (1 + breath);
+        yaw = lerp(-0.55, 0.22, u);
+        pitch = lerp(0.14, 0.04, u);
+      } else if (t < 3.2) {
+        const u = smoothstep(2.5, 3.2, t);
+        zoom = 0.98 + Math.sin(u * Math.PI) * 0.012;
+        yaw = 0.22 + Math.sin(u * Math.PI) * 0.018;
+        pitch = 0.04;
+      } else if (t < 4.65) {
+        const u = easeInOutCubic((t - 3.2) / 1.45);
+        zoom = lerp(0.98, 5.0, u);
+        focusX = lerp(0, FIRST_NAME_FOCUS.x, u);
+        focusY = lerp(-8, FIRST_NAME_FOCUS.y, u);
+        focusZ = lerp(145, FIRST_NAME_FOCUS.z, u);
+        yaw = lerp(0.22, -0.12, u);
+        pitch = lerp(0.04, -0.035, u);
+      } else if (t < 5.5) {
+        const u = smoothstep(4.65, 5.5, t);
+        zoom = lerp(5.0, 5.08, u);
+        focusX = FIRST_NAME_FOCUS.x;
+        focusY = FIRST_NAME_FOCUS.y;
+        focusZ = FIRST_NAME_FOCUS.z;
+        yaw = lerp(-0.12, 0.02, u);
+        pitch = lerp(-0.035, 0.015, u);
+      } else if (t < 7.2) {
+        const u = easeInOutCubic((t - 5.5) / 1.7);
+        zoom = lerp(5.08, 0.99, u);
+        focusX = lerp(FIRST_NAME_FOCUS.x, 0, u);
+        focusY = lerp(FIRST_NAME_FOCUS.y, -8, u);
+        focusZ = lerp(FIRST_NAME_FOCUS.z, 145, u);
+        yaw = lerp(0.02, 0, u);
+        pitch = lerp(0.015, 0, u);
+      } else if (t < 8.75) {
+        const u = easeInOutCubic((t - 7.2) / 1.55);
+        zoom = lerp(0.99, 5.0, u);
+        focusX = lerp(0, SECOND_NAME_FOCUS.x, u);
+        focusY = lerp(-8, SECOND_NAME_FOCUS.y, u);
+        focusZ = lerp(145, SECOND_NAME_FOCUS.z, u);
+        yaw = lerp(0, -0.10, u);
+        pitch = lerp(0, -0.025, u);
+      } else if (t < 9.5) {
+        const u = smoothstep(8.75, 9.5, t);
+        zoom = lerp(5.0, 5.08, u);
+        focusX = SECOND_NAME_FOCUS.x;
+        focusY = SECOND_NAME_FOCUS.y;
+        focusZ = SECOND_NAME_FOCUS.z;
+        yaw = lerp(-0.10, 0.02, u);
+        pitch = lerp(-0.025, 0.015, u);
+      } else if (t < 10.35) {
+        const u = easeInOutCubic((t - 9.5) / 0.85);
+        zoom = lerp(5.08, 1.02, u);
+        focusX = lerp(SECOND_NAME_FOCUS.x, 0, u);
+        focusY = lerp(SECOND_NAME_FOCUS.y, -8, u);
+        focusZ = lerp(SECOND_NAME_FOCUS.z, 145, u);
+        yaw = lerp(0.02, 0, u);
+        pitch = lerp(0.015, 0, u);
+      } else if (t < 12.6) {
+        const u = smoothstep(10.35, 12.6, t);
+        zoom = lerp(1.02, 1.07, u);
+        yaw = Math.sin(u * Math.PI) * 0.08;
+        pitch = Math.sin(u * Math.PI) * 0.02;
+      } else {
+        const u = easeInCubic((t - 12.6) / 1.4);
+        zoom = lerp(1.07, 1.18, u);
+        yaw = lerp(0, -0.14, u);
+        pitch = lerp(0, -0.08, u);
+      }
+      return { zoom, yaw, pitch, focusX, focusY, focusZ };
+    }
+    function getPhaseInfo(t) {
+      if (t < 2.8) return { idx: 0, label: "Yig‘ilish" };
+      if (t < 5.2) return { idx: 1, label: "Zoom In • 1-urish" };
+      if (t < 7.5) return { idx: 2, label: "Zoom Out • 2-urish" };
+      if (t < 9.2) return { idx: 3, label: "Markazga qaytish" };
+      if (t < 11.2) return { idx: 3, label: "3D Ism shakllanishi" };
+      if (t < 12.6) return { idx: 3, label: "3D Ism porlashi" };
+      return { idx: 4, label: "Tarqalish" };
+    }
+
+    // ======== MAIN RENDER FRAME ========
+    let transitionBlurStrength = 0;
+    function render(t) {
+      const pal = PALETTES[activePaletteKey];
+      const beatPulse = getBeatPulse(t);
+      const beat = 1.0 + beatPulse * 0.045;
+      const cam = getCamera(t);
+      // 5.3–8.05s oralig‘idagi kamera orbitida yo‘nalishli, qisqa motion blur.
+      const transitionU = clamp((t - 5.3) / 2.75, 0, 1);
+      transitionBlurStrength = Math.pow(Math.sin(transitionU * Math.PI), 1.35) * 0.82;
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.drawImage(bgCanvas, 0, 0);
+
+      // Sahna dekorativ nur va geometrik shakllarsiz, faqat matn zarrachalari bilan quriladi.
+
+      // Project particles
+      const cosY = Math.cos(cam.yaw);
+      const sinY = Math.sin(cam.yaw);
+      const cosP = Math.cos(cam.pitch);
+      const sinP = Math.sin(cam.pitch);
+      const morphTGlobal = smoothstep(9.5, 11.8, t);
+      const dispTGlobal = smoothstep(12.6, 14.0, t);
+
+      for (let i = 0; i < TOTAL_P; i++) {
+        const p = particles[i];
+        let x, y, z, alpha = 1;
+
+        if (!p.isHeart) {
+          const orbit = t * (0.14 + p.delay * 0.18) * p.swirlDir;
+          const co = Math.cos(orbit), so = Math.sin(orbit);
+          x = p.hx * co - p.hz * so;
+          y = p.hy + Math.sin(t * 0.9 + p.twinklePhase) * 28;
+          z = p.hx * so + p.hz * co;
+          alpha = smoothstep(0.2, 1.5, t) * (1 - smoothstep(12.9, 14.0, t)) * 0.56;
+          if (t > 9.2 && t < 12.6) alpha *= 0.65;
+          if (t >= 11.8 && t < 12.65) alpha *= 0.12;
+        } else {
+          if (t < 2.8) {
+            const localEnd = 1.65 + p.delay * 1.15;
+            const u = easeOutCubic(clamp(t / localEnd, 0, 1));
+            const swirl = (1 - u) * 2.2 * p.swirlDir;
+            const cs = Math.cos(swirl), ss = Math.sin(swirl);
+            const sxr = p.sx * cs - p.sz * ss;
+            const szr = p.sx * ss + p.sz * cs;
+            x = lerp(sxr, p.hx, u);
+            y = lerp(p.sy, p.hy, u);
+            z = lerp(szr, p.hz, u);
+            alpha = smoothstep(0.0, 0.45, t) * lerp(0.35, 1.0, u);
+          } else if (t < 9.15) {
+            x = p.hx;
+            y = p.hy;
+            z = p.hz;
+            alpha = 1.0;
+          } else if (t < 12.6) {
+            const st = 9.1 + p.delay * 0.62;
+            const en = st + 1.38;
+            const m = easeInOutCubic(clamp((t - st) / (en - st), 0, 1));
+            // 9.15–10.8s: nuqtalar yassi chiziqqa yig‘ilmasligi uchun keng 3D yoy.
+            const arc = Math.sin(m * Math.PI) * (145 + p.delay * 185);
+            const aAngle = m * Math.PI * 1.45 * p.swirlDir;
+            x = lerp(p.hx, p.nx, m) + Math.cos(aAngle) * arc * 0.46;
+            y = lerp(p.hy, p.ny, m) + Math.sin(m * Math.PI) * (-145 + p.delay * 290);
+            z = lerp(p.hz, p.nz, m) + Math.sin(aAngle) * arc * 0.68;
+            const settle = smoothstep(10.5, 11.45, t);
+            // Yurakdagi matnli zarrachalar katta ismning mozaikasini tashkil qiladi:
+            // manzilga yetgach ham ko‘rinib turadi; faqat dekorativ zarrachalar xiralashadi.
+            alpha = p.isTextStamp ? 1.0 : lerp(1.0, p.isSpark ? 0.85 : 0.46, settle);
+          } else {
+            const edgeBias = clamp(Math.abs(p.nx) / 420, 0, 1);
+            const dStart = 12.55 + (1 - edgeBias) * 0.32 + p.delay * 0.14;
+            const u = clamp((t - dStart) / 1.25, 0, 1);
+            const e = easeOutCubic(u);
+            // Markazdan har tomonga, biroz yuqoriga ko‘tarilib sokin sochilish.
+            const drift = easeOutCubic(u);
+            const radialLen = Math.max(1, Math.hypot(p.nx, p.ny));
+            const radialX = p.nx / radialLen;
+            const radialY = p.ny / radialLen;
+            const spread = 430 * drift;
+            const lift = (95 + p.delay * 105) * drift;
+            const gentleWave = Math.sin(u * 4.2 + p.twinklePhase) * 24 * drift;
+            x = p.nx + radialX * spread + p.dx * drift * 0.16 + gentleWave;
+            y = p.ny + radialY * spread - lift + p.dy * drift * 0.12 + Math.sin(u * 5.0 + p.twinklePhase) * 15 * drift;
+            z = p.nz + p.dz * drift * 0.22 - 65 * drift;
+            alpha = (1 - smoothstep(0.62, 1.0, u)) * (p.isTextStamp ? 0.92 : 0.96);
+          }
+        }
+
+        // Bass zarbasida yurak zarrachalari markazdan 3–4.5% kengayib, silliq qaytadi.
+        if (p.isHeart) {
+          x *= beat;
+          y *= beat;
+          z *= beat;
+        }
+
+        // Kamerani focus nuqtasiga fizik jihatdan ko‘chiramiz; perspektiva chuqurligi saqlanadi.
+        const localX = x - (cam.focusX || 0);
+        const localY = y - (cam.focusY || 0);
+        const localZ = z - (cam.focusZ || 0);
+        const rx = localX * cosY + localZ * sinY;
+        const rz1 = -localX * sinY + localZ * cosY;
+        const ry = localY * cosP - rz1 * sinP;
+        const rz = localY * sinP + rz1 * cosP;
+
+        const denom = FOV + rz;
+        if (denom < 100) {
+          p.pAlpha = 0;
+          p.pz = -9999;
+          continue;
+        }
+        const persp = (FOV / denom) * cam.zoom;
+        p.px = CX + rx * persp;
+        p.py = CY + ry * persp;
+        p.pz = rz;
+        p.pScale = persp;
+
+        const twinkle = 0.72 + 0.28 * Math.sin(t * p.twinkleFreq + p.twinklePhase);
+        const depthCue = clamp(1.08 - (rz / 760) * 0.45, 0.34, 1.15);
+        p.pAlpha = alpha * twinkle * depthCue;
+        // Blur kamera zoomiga bog‘langan: uzoqlashishda ham silliq kamayadi.
+        const blurFade = smoothstep(1.2, 3.6, cam.zoom);
+        p.focusBlur = 0;
+        p._blurFade = blurFade;
+      }
+
+      // Kamera yo‘nalishiga mos ravishda birinchi yoki ikkinchi ism fokuslanadi.
+      const focusedCloseup = cam.zoom > 2.2;
+      const dFirst = Math.hypot(cam.focusX - FIRST_NAME_FOCUS.x, cam.focusY - FIRST_NAME_FOCUS.y, cam.focusZ - FIRST_NAME_FOCUS.z);
+      const dSecond = Math.hypot(cam.focusX - SECOND_NAME_FOCUS.x, cam.focusY - SECOND_NAME_FOCUS.y, cam.focusZ - SECOND_NAME_FOCUS.z);
+      const focusStampIndex = focusedCloseup
+        ? (dFirst <= dSecond ? FIRST_NAME_FOCUS_INDEX : SECOND_NAME_FOCUS_INDEX)
+        : -1;
+      const focusParticle = focusStampIndex >= 0 ? particles[focusStampIndex] : null;
+      const focusScreenX = focusParticle ? focusParticle.px : CX;
+      const focusScreenY = focusParticle ? focusParticle.py : CY;
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const p = particles[i];
+        p.isFocusStamp = i === focusStampIndex;
+        const d = Math.hypot(p.px - focusScreenX, p.py - focusScreenY);
+        const near = p.isFocusStamp;
+        p.focusBlur = near ? 0 : (6 + clamp((d - 70) / 180, 0, 1) * 6) * (p._blurFade || 0);
+        if (near) continue;
+        const back = p.pz > 35;
+        const mid = p.pz > -95 && p.pz <= 35;
+        const layerAlpha = back ? 0.32 : mid ? 0.62 : 0.92;
+        p.pAlpha *= lerp(1, layerAlpha, p._blurFade || 0);
+      }
+
+      currentRenderZoom = cam.zoom;
+      orderIdx.sort(sortByDepthDesc);
+
+      // Yakuniy ism faqat mayda matnli zarrachalardan tuziladi.
+      // Mozaika to‘liq ko‘rinadi; tayyor 2D/3D qolip ustidan chizilmaydi.
+      const nameRevealAlpha = smoothstep(10.5, 11.2, t);
+      const stampVisibility = 1.0;
+      const splitPass = nameRevealAlpha > 0.02 && dispTGlobal < 0.88;
+
+      ctx.globalCompositeOperation = "source-over";
+      let iCursor = 0;
+
+      if (splitPass) {
+        while (iCursor < TOTAL_P) {
+          const p = particles[orderIdx[iCursor]];
+          if (p.pz < 0) break;
+          drawParticle(p, morphTGlobal, dispTGlobal, stampVisibility, t);
+          iCursor++;
+        }
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      for (; iCursor < TOTAL_P; iCursor++) {
+        drawParticle(particles[orderIdx[iCursor]], morphTGlobal, dispTGlobal, stampVisibility, t);
+      }
+
+      // Katta ismning alohida 3D qolipi chizilmaydi: faqat text-stamp mozaikasi qoladi.
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+
+      // Loop chokida qora kadr: boshidagi fade-in bilan birga yumshoq qaytish.
+      const fadeOut = smoothstep(13.70, 14.0, t);
+      const fadeIn = smoothstep(0.0, 0.30, t);
+      const edgeFade = Math.max(fadeOut, 1 - fadeIn);
+      if (edgeFade > 0.001) {
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = edgeFade;
+        ctx.fillStyle = "#030107";
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+    }
+
+    let currentRenderZoom = 1;
+    function drawParticle(p, morphT, dispT, stampVisibility = 1, t = 0) {
+      if (p.pAlpha < 0.04) return;
+      // Frustum culling: ekran tashqarisidagi zarrachaga drawImage chaqirilmaydi.
+      if (p.px < -100 || p.px > W + 100 || p.py < -100 || p.py > H + 100) return;
+      const camZoomForStamp = currentRenderZoom;
+      const closeupScene = camZoomForStamp > 1.8;
+      const foregroundFxScale = closeupScene && !p.isTextStamp ? 0.30 : 1;
+      const s = p.size * p.pScale * foregroundFxScale;
+      if (p.px < -s * 2 || p.px > W + s * 2 || p.py < -s * 2 || p.py > H + s * 2) return;
+
+      ctx.globalAlpha = clamp(p.pAlpha, 0, 1);
+
+      if (p.isTextStamp && dispT < 0.05) {
+        ctx.globalAlpha *= stampVisibility;
+        const fontOffset = p.fontIdx * PALETTES[activePaletteKey].colors.length;
+        const spriteIndex = fontOffset + p.colorIdx;
+        const mosaicPass = morphT >= 0.96 && dispT < 0.05;
+        // 40% asosiy tiniq yozuvlar; qolganlari orqa qatlamda juda xira turadi.
+        const primaryMosaicStamp = p.stampIndex % 5 < 2;
+        if (mosaicPass && !primaryMosaicStamp) ctx.globalAlpha *= 0.15;
+        const isFocused = closeupScene && camZoomForStamp > 2.2 && p.isFocusStamp;
+        const isBlurred = p.focusBlur > 1.5 && !isFocused && !mosaicPass;
+        const blurLevel = p.focusBlur < 8 ? 0 : p.focusBlur < 10 ? 1 : 2;
+        const cachedBlur = isBlurred ? blurredTextSprites[spriteIndex][blurLevel] : null;
+        const baseSprite = mosaicPass
+          ? finalMosaicTextSprites[p.colorIdx % finalMosaicTextSprites.length]
+          : (isFocused ? focusTextSprite : textSprites[spriteIndex]);
+        const spr = isFocused ? focusTextSprite : (cachedBlur ? cachedBlur.canvas : baseSprite);
+        const aspect = baseSprite.width / baseSprite.height;
+        // Yakuniy yozuvlar yirikroq, bir xil kalligrafik shrift va nafis ranglarda.
+        const alivePhase = smoothstep(11.05, 11.55, t) * (1 - smoothstep(12.48, 12.62, t));
+        const pulse = 0.5 + 0.5 * Math.sin(t * (1.65 + p.twinkleFreq * 0.18) + p.twinklePhase);
+        const isHighlightStamp = p.twinklePhase < 0.72;
+        const stampPulse = isHighlightStamp ? 1 + alivePhase * pulse * 0.08 : 1;
+        const focusScale = isFocused ? 1.62 : 1;
+        const mosaicScale = mosaicPass ? (primaryMosaicStamp ? 2.0 : 0.82) : 0.88;
+        const th = (mosaicPass ? Math.max(44, s * 2.44) : Math.max(12, s * mosaicScale)) * stampPulse * focusScale;
+        const stampAlpha = isFocused ? 1 : (closeupScene ? ctx.globalAlpha * 0.30 : ctx.globalAlpha);
+        if (closeupScene && !isFocused) ctx.globalAlpha = stampAlpha;
+        const tw = th * aspect;
+        const pad = cachedBlur ? cachedBlur.padding * (th / baseSprite.height) : 0;
+        const dw = tw + pad * 2, dh = th + pad * 2;
+        // Fokusdan tashqari yozuvlar bir-biriga yopishmasligi uchun yengil radial ajratish.
+        const awayX = p.px - CX, awayY = p.py - CY;
+        const awayLen = Math.max(1, Math.hypot(awayX, awayY));
+        const separation = closeupScene && !isFocused ? 18 : 0;
+        // Yakuniy katta ismning umumiy silueti 9% ixcham: chetlarda xavfsiz bo‘shliq qoladi.
+        const mosaicCenterX = mosaicPass ? CX + (p.px - CX) * 0.91 : p.px;
+        const dx = mosaicCenterX + awayX / awayLen * separation - dw * 0.5;
+        const dy = p.py + awayY / awayLen * separation - dh * 0.5;
+        if (!mosaicPass && transitionBlurStrength > 0.025) {
+          const trail = transitionBlurStrength * (0.8 + Math.min(1, p.focusBlur / 7) * 0.7);
+          ctx.globalAlpha = stampAlpha * 0.13 * trail;
+          ctx.drawImage(spr, dx - 5.5 * trail, dy + 2.2 * trail, dw, dh);
+          ctx.drawImage(spr, dx - 2.8 * trail, dy + 1.1 * trail, dw, dh);
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = stampAlpha;
+        // Rang va xiralik sprite ichida oldindan tayyorlangan; render vaqtida filter yo‘q.
+        ctx.drawImage(spr, dx, dy, dw, dh);
+        ctx.restore();
+        // Hech qanday yulduzcha yoki bokeh overlay yo‘q: sahna faqat matn zarrachalaridan iborat.
+        return;
+      }
+
+      const dispersingHeart = p.isHeart && dispT >= 0.05;
+      if (!p.isTextStamp) return;
+      const finalNameHold = t >= 11.8 && t < 12.65;
+      const decorativeScale = finalNameHold && !p.isHeart ? 0.30 : 1;
+      // 11–14s uchqunlari uch xil o‘lchamda: 70% mayda, 25% bokeh, 5% yorqin yirik.
+      // Twinkle fazasi deterministik taqsimot beradi, render kadrlarida sakrash bo‘lmaydi.
+      const sparkleMix = p.twinklePhase < 0.70 ? 0.72 : p.twinklePhase < 0.95 ? 1.35 : 2.05;
+      const dispersalScale = dispersingHeart ? sparkleMix : decorativeScale;
+      const closeupFxScale = currentRenderZoom > 1.8 && !dispersingHeart ? 0.30 : 1;
+      const drawSize = s * dispersalScale * closeupFxScale;
+      const sparkleOpacity = dispersingHeart ? 0.92 : 1;
+      const spr = textSprites[(p.fontIdx * PALETTES[activePaletteKey].colors.length) + p.colorIdx];
+      if (transitionBlurStrength > 0.025) {
+        const trail = transitionBlurStrength * 0.72;
+        ctx.globalAlpha *= 0.08 * trail * sparkleOpacity;
+        ctx.drawImage(spr, p.px - drawSize - 5.5 * trail, p.py - drawSize + 2.2 * trail, drawSize * 2, drawSize * 2);
+        ctx.drawImage(spr, p.px - drawSize - 2.8 * trail, p.py - drawSize + 1.1 * trail, drawSize * 2, drawSize * 2);
+      }
+      ctx.globalAlpha = clamp(p.pAlpha * sparkleOpacity, 0, 1);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(spr, p.px - drawSize, p.py - drawSize, drawSize * 2, drawSize * 2);
+    }
+
+    // ======== AUDIO PIPELINE ========
+    let audioCtx = null;
+    let mediaSource = null;
+    let audioDest = null;
+    const PROJECT_AUDIO_URL = "../audio/Musiqa.mp3";
+    let hasAudioFile = true;
+    let decodedProjectAudioPromise = null;
+    let beatTimes = [];
+    let beatAnalysisPromise = null;
+    audioEl.src = PROJECT_AUDIO_URL;
+    audioEl.load();
+
+    async function loadDecodedProjectAudio() {
+      if (!decodedProjectAudioPromise) {
+        decodedProjectAudioPromise = (async () => {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) throw new Error("AudioContext qo‘llab-quvvatlanmaydi.");
+          const response = await fetch(PROJECT_AUDIO_URL);
+          if (!response.ok) throw new Error("Musiqa.mp3 yuklanmadi.");
+          const bytes = await response.arrayBuffer();
+          const decodeContext = new AC();
+          try {
+            return await decodeContext.decodeAudioData(bytes.slice(0));
+          } finally {
+            await decodeContext.close();
+          }
+        })().catch((err) => {
+          decodedProjectAudioPromise = null;
+          throw err;
+        });
+      }
+      return decodedProjectAudioPromise;
+    }
+
+    async function analyzeProjectBeats() {
+      const audio = await loadDecodedProjectAudio();
+      const sampleRate = audio.sampleRate;
+      const offset = Math.max(0, Number(audioOffsetInput.value) || 0);
+      const start = Math.floor(offset * sampleRate);
+      const end = Math.min(audio.length, start + Math.ceil(DURATION * sampleRate));
+      const windowSize = Math.max(1, Math.floor(sampleRate * 0.055));
+      const cutoff = 1 - Math.exp(-2 * Math.PI * 145 / sampleRate);
+      const channelData = Array.from({ length: audio.numberOfChannels }, (_, ch) => audio.getChannelData(ch));
+      const bassEnvelope = [];
+      let low = 0;
+      let windowEnergy = 0;
+      let count = 0;
+
+      for (let i = start; i < end; i++) {
+        let mono = 0;
+        for (let ch = 0; ch < audio.numberOfChannels; ch++) {
+          mono += channelData[ch][i] / audio.numberOfChannels;
+        }
+        low += cutoff * (mono - low);
+        windowEnergy += low * low;
+        count++;
+        if (count >= windowSize || i === end - 1) {
+          bassEnvelope.push(Math.sqrt(windowEnergy / Math.max(1, count)));
+          windowEnergy = 0;
+          count = 0;
+        }
+      }
+
+      const candidates = [];
+      const radius = 5;
+      for (let i = radius; i < bassEnvelope.length - radius; i++) {
+        const value = bassEnvelope[i];
+        let isPeak = true;
+        for (let j = i - radius; j <= i + radius; j++) {
+          if (j !== i && bassEnvelope[j] > value) { isPeak = false; break; }
+        }
+        if (isPeak) candidates.push({ time: i * 0.055 + 0.0275, strength: value });
+      }
+
+      candidates.sort((a, b) => b.strength - a.strength);
+      const selected = [];
+      for (const candidate of candidates) {
+        if (candidate.time < 0.18 || candidate.time > DURATION - 0.18) continue;
+        if (selected.every((item) => Math.abs(item.time - candidate.time) >= 2.15)) {
+          selected.push(candidate);
+          if (selected.length === 3) break;
+        }
+      }
+      beatTimes = selected.map((item) => item.time).sort((a, b) => a - b);
+      return beatTimes;
+    }
+
+    function refreshBeatAnalysis() {
+      beatAnalysisPromise = analyzeProjectBeats().catch(() => {
+        beatTimes = [];
+        return beatTimes;
+      });
+      return beatAnalysisPromise;
+    }
+
+    function getBeatPulse(t) {
+      let pulse = 0;
+      for (const beatTime of beatTimes) {
+        const distance = Math.abs(t - beatTime);
+        if (distance < 0.62) {
+          const strength = Math.exp(-Math.pow(distance / 0.19, 2));
+          pulse = Math.max(pulse, strength);
+        }
+      }
+      return pulse;
+    }
+
+    audioOffsetInput.addEventListener("change", () => {
+      refreshBeatAnalysis();
+    });
+
+    function ensureAudioGraph() {
+      if (!hasAudioFile) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        mediaSource = audioCtx.createMediaElementSource(audioEl);
+        audioDest = audioCtx.createMediaStreamDestination();
+        mediaSource.connect(audioCtx.destination);
+        mediaSource.connect(audioDest);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioDest;
+    }
+
+    function syncAudioTo(tSec, shouldPlay) {
+      if (!hasAudioFile) return;
+      const offset = Math.max(0, parseFloat(audioOffsetInput.value) || 0);
+      audioEl.volume = clamp(parseFloat(volumeRange.value) || 0.9, 0, 1);
+      const target = offset + tSec;
+      if (!isNaN(audioEl.duration) && audioEl.duration > 0) {
+        audioEl.currentTime = Math.min(target, Math.max(0, audioEl.duration - 0.05));
+      } else {
+        try { audioEl.currentTime = target; } catch (_) {}
+      }
+      if (shouldPlay) {
+        ensureAudioGraph();
+        audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    volumeRange.addEventListener("input", () => {
+      const v = parseFloat(volumeRange.value) || 0;
+      volLabel.textContent = `${Math.round(v * 100)}%`;
+      audioEl.volume = v;
+    });
+
+    // ======== UI HELPERS ========
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setStatus(html) {
+      statusText.innerHTML = html;
+    }
+
+    function updateHUD(t) {
+      scrubber.value = t.toFixed(2);
+      timeNowEl.textContent = `${t.toFixed(2)} s`;
+      const info = getPhaseInfo(t);
+      phaseBadge.textContent = info.label;
+      for (let i = 0; i < phaseChips.length; i++) {
+        phaseChips[i].classList.toggle("active", i === info.idx);
+      }
+    }
+
+    // ======== PLAYBACK ENGINE ========
+    let isPlaying = true;
+    let isExporting = false;
+    let isScrubbing = false;
+    let currentTime = 0;
+    let lastNow = performance.now();
+    let fpsFrames = 0;
+    let fpsTimer = 0;
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      if (isExporting) return; // Eksport o‘zining deterministik kadr siklini boshqaradi.
+      const rawDt = (now - lastNow) / 1000;
+      lastNow = now;
+      const dt = Math.min(rawDt, 0.1);
+
+      fpsFrames++;
+      fpsTimer += rawDt;
+      if (fpsTimer >= 0.45) {
+        fpsBadge.textContent = `FPS: ${Math.round(fpsFrames / fpsTimer)}`;
+        fpsFrames = 0;
+        fpsTimer = 0;
+      }
+
+      if (isPlaying && !isScrubbing) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          if (isExporting) {
+            currentTime = DURATION;
+            render(currentTime);
+            updateHUD(currentTime);
+            recLabel.textContent = `Yozilmoqda... ${DURATION.toFixed(1)}s`;
+            finishExport();
+            return;
+          }
+          currentTime = 0;
+          if (hasAudioFile && !audioEl.paused) syncAudioTo(0, true);
+        }
+      }
+
+      render(currentTime);
+      if (!isScrubbing) updateHUD(currentTime);
+
+      if (isExporting) {
+        const pct = clamp((currentTime / DURATION) * 100, 0, 100);
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        progressText.textContent = `Eksport qilinmoqda: ${Math.round(pct)}% (${currentTime.toFixed(1)} / 14.0s)`;
+        recLabel.textContent = `Yozilmoqda... ${currentTime.toFixed(1)}s`;
+      }
+    }
+
+    function playFromStart(withAudio = true) {
+      currentTime = 0;
+      isPlaying = true;
+      lastNow = performance.now();
+      pauseBtn.textContent = "❚❚ To‘xtatish";
+      if (withAudio && hasAudioFile) syncAudioTo(0, true);
+      updateHUD(0);
+    }
+
+    replayBtn.addEventListener("click", () => {
+      if (isExporting) return;
+      playFromStart(true);
+      setStatus("Animatsiya boshidan ijro etilmoqda.");
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (isExporting) return;
+      isPlaying = !isPlaying;
+      lastNow = performance.now();
+      pauseBtn.textContent = isPlaying ? "❚❚ To‘xtatish" : "▶ Davom etish";
+      if (hasAudioFile) {
+        if (isPlaying) syncAudioTo(currentTime, true);
+        else audioEl.pause();
+      }
+    });
+
+    scrubber.addEventListener("pointerdown", () => { isScrubbing = true; });
+    scrubber.addEventListener("input", () => {
+      if (isExporting) return;
+      currentTime = parseFloat(scrubber.value) || 0;
+      timeNowEl.textContent = `${currentTime.toFixed(2)} s`;
+      render(currentTime);
+      updateHUD(currentTime);
+    });
+    const endScrub = () => {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      if (hasAudioFile && isPlaying) syncAudioTo(currentTime, true);
+    };
+    scrubber.addEventListener("pointerup", endScrub);
+    scrubber.addEventListener("change", endScrub);
+
+    let nameTimer = null;
+    nameInput.addEventListener("input", () => {
+      clearTimeout(nameTimer);
+      nameTimer = setTimeout(() => {
+        currentName = nameInput.value.trim() || "Ism";
+        rebuildSprites();
+        buildCurvedNameAssets();
+        applyNameTargets();
+        render(currentTime);
+      }, 110);
+    });
+
+
+
+    paletteSelect.addEventListener("change", () => {
+      activePaletteKey = paletteSelect.value;
+      bakeBackground();
+      rebuildSprites();
+      buildCurvedNameAssets();
+      render(currentTime);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "select" || tag === "textarea") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        pauseBtn.click();
+      } else if (e.code === "KeyR") {
+        e.preventDefault();
+        replayBtn.click();
+      }
+    });
+
+    // ======== DETERMINISTIC MP4 EXPORT (420 FRAMES / 30 FPS) ========
+    let exportUrl = null;
+    let exportCancelled = false;
+
+    function setControlsLocked(locked) {
+      exportBtn.disabled = locked;
+      replayBtn.disabled = locked;
+      pauseBtn.disabled = locked;
+      nameInput.disabled = locked;
+      paletteSelect.disabled = locked;
+      fpsSelect.disabled = locked;
+      scrubber.disabled = locked;
+      cancelExportBtn.classList.toggle("show", locked);
+      recIndicator.classList.toggle("active", locked);
+      progressWrap.classList.toggle("show", locked);
+    }
+
+    function safeFilename(name) {
+      return (name || "ism").toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "ism";
+    }
+
+    function yieldToBrowser() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    async function buildExportAudioBuffer() {
+      if (!hasAudioFile) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("Bu brauzer audio dekodlashni qo‘llab-quvvatlamaydi.");
+      const decodeContext = new AC();
+      try {
+        const decoded = await loadDecodedProjectAudio();
+        const offset = Math.max(0, Number(audioOffsetInput.value) || 0);
+        const sampleRate = decoded.sampleRate;
+        const frameCount = Math.ceil(DURATION * sampleRate);
+        const trimmed = decodeContext.createBuffer(decoded.numberOfChannels, frameCount, sampleRate);
+        const gain = clamp(Number(volumeRange.value) || 0, 0, 1);
+        for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+          const src = decoded.getChannelData(ch);
+          const dst = trimmed.getChannelData(ch);
+          const startSample = Math.floor(offset * sampleRate);
+          for (let i = 0; i < frameCount; i++) {
+            const sourceIndex = startSample + i;
+            dst[i] = sourceIndex < src.length ? src[sourceIndex] * gain : 0;
+          }
+        }
+        return trimmed;
+      } finally {
+        await decodeContext.close();
+      }
+    }
+
+    async function startExport() {
+      if (isExporting) return;
+      if (!("VideoFrame" in window) || !("VideoEncoder" in window)) {
+        setStatus("MP4 eksport uchun WebCodecs qo‘llaydigan yangilangan Chrome yoki Edge kerak. WebM formatiga avtomatik o‘tish o‘chirildi.");
+        return;
+      }
+
+      exportCancelled = false;
+      isExporting = true;
+      isPlaying = false;
+      currentTime = 0;
+      setControlsLocked(true);
+      progressFill.style.width = "0%";
+      progressText.textContent = "MP4 kodlagich tayyorlanmoqda...";
+      codecText.textContent = "H.264 + AAC • MP4";
+      recLabel.textContent = "MP4 tayyorlanmoqda...";
+      pauseBtn.textContent = "▶ Davom etish";
+      lastNow = performance.now();
+
+      try {
+        const media = await import("https://cdn.jsdelivr.net/npm/mediabunny@latest/+esm");
+        const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, Quality } = media;
+        const audioBuffer = await buildExportAudioBuffer();
+        if (beatAnalysisPromise) await beatAnalysisPromise;
+        if (exportCancelled) throw new Error("Eksport bekor qilindi.");
+
+        const output = new Output({
+          format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+          target: new BufferTarget()
+        });
+        const videoSource = new CanvasSource(canvas, {
+          codec: "avc",
+          quality: new Quality("high")
+        });
+        output.addVideoTrack(videoSource, { frameRate: 30 });
+
+        let audioSource = null;
+        if (audioBuffer) {
+          audioSource = new AudioBufferSource({ codec: "aac", quality: new Quality("high") });
+          output.addAudioTrack(audioSource);
+        }
+        await output.start();
+        if (audioSource) await audioSource.add(audioBuffer);
+
+        const totalFrames = 420;
+        for (let frame = 0; frame < totalFrames; frame++) {
+          if (exportCancelled) throw new Error("Eksport bekor qilindi.");
+          const timestamp = frame / 30;
+          render(timestamp);
+          await videoSource.add(timestamp, 1 / 30);
+          currentTime = timestamp;
+          const pct = ((frame + 1) / totalFrames) * 100;
+          progressFill.style.width = pct.toFixed(1) + "%";
+          progressText.textContent = "Kadrlar: " + (frame + 1) + " / 420 (" + Math.round(pct) + "%)";
+          recLabel.textContent = "MP4: " + (frame + 1) + " / 420";
+          if (frame % 3 === 0) await yieldToBrowser();
+        }
+
+        if (exportCancelled) throw new Error("Eksport bekor qilindi.");
+        await output.finalize();
+        const buffer = output.target.buffer;
+        if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 16) throw new Error("MP4 fayl yaratilmadi yoki bo‘sh chiqdi.");
+        const blob = new Blob([buffer], { type: "video/mp4" });
+        if (exportUrl) URL.revokeObjectURL(exportUrl);
+        exportUrl = URL.createObjectURL(blob);
+        const filename = "yurak-3d-" + safeFilename(currentName) + "-14s.mp4";
+        const a = document.createElement("a");
+        a.href = exportUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        const mb = (blob.size / (1024 * 1024)).toFixed(2);
+        progressFill.style.width = "100%";
+        progressText.textContent = "420 / 420 kadr tayyor";
+        setStatus('Tayyor! <strong>MP4 (H.264' + (audioBuffer ? ' + AAC' : '') + ')</strong> • 1080×1920 • 30 FPS • 14 soniya • ' + mb + ' MB. <a class="dl-link" href="' + exportUrl + '" download="' + escapeHtml(filename) + '">Qayta yuklab olish</a>');
+      } catch (err) {
+        setStatus(exportCancelled ? "Eksport bekor qilindi." : "MP4 eksport amalga oshmadi: " + escapeHtml(err && err.message ? err.message : String(err)) + ". Qurilmada H.264/AAC kodlash mavjud bo‘lmasligi mumkin; WebM nomi bilan soxta MP4 yaratilmaydi.");
+      } finally {
+        isExporting = false;
+        setControlsLocked(false);
+        recLabel.textContent = "MP4 eksport";
+        currentTime = 0;
+        render(0);
+        updateHUD(0);
+        isPlaying = false;
+      }
+    }
+
+    exportBtn.addEventListener("click", startExport);
+    cancelExportBtn.addEventListener("click", () => {
+      if (isExporting) {
+        exportCancelled = true;
+        setStatus("Eksport bekor qilinmoqda...");
+      }
+    });
+
+    codecText.textContent = "MP4 • H.264/AAC • 420 kadr";
+    exportBtn.textContent = "⬇ MP4 yuklab olish (1080×1920 • 14s)";
+    // ======== BOOTSTRAP ========
+    bakeBackground();
+    buildCurvedNameAssets();
+    initParticles();
+
+    // BOOT: sahna shrift yoki musiqa tarmoqdan kelishini kutib qora ekranda qolmasin.
+    // Avval tizim shriftlari bilan sprite tayyorlab, animatsiyani darhol ishga tushiramiz.
+    try {
+      rebuildSprites();
+      render(0.02);
+      updateHUD(0);
+      lastNow = performance.now();
+      requestAnimationFrame(tick);
+    } catch (bootError) {
+      console.error("Animatsiya boshlanishida xato:", bootError);
+      setStatus("Animatsiyani boshlashda xato: " + escapeHtml(bootError.message || String(bootError)));
+    }
+
+    // Web-fontlar va beat tahlili fon rejimida ishlaydi; ular render loopni bloklamaydi.
+    Promise.allSettled(
+      FONT_FAMILIES.map((family) =>
+        document.fonts.load('italic 700 180px "' + family + '"')
+      )
+    ).then(() => {
+      try {
+        rebuildSprites();
+        render(currentTime);
+      } catch (fontError) {
+        console.warn("Maxsus shriftlarni yangilashda xato:", fontError);
+      }
+    });
+
+    // Musiqa/beat tahlili ixtiyoriy: fayl topilmasa ham vizual animatsiya ishlayveradi.
+    refreshBeatAnalysis();
+  })();
+  </script>
+</body>
+</html>
