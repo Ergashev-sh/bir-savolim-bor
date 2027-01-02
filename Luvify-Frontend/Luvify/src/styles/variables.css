@@ -1,0 +1,63 @@
+:root {
+  /* Backgrounds */
+  --bg-deep: #080810;
+  --bg-base: #0D0B17;
+  --bg-elevated: #12101D;
+
+  /* Cards & Surfaces */
+  --card-bg: #171522;
+  --card-bg-hover: #1D192A;
+  --card-bg-strong: #252033;
+
+  /* Primary Pink & Romantic Red */
+  --pink-primary: #FF4F87;
+  --pink-light: #FF6B9D;
+  --pink-vivid: #F43F78;
+  --red-accent: #E83E70;
+  --red-deep: #C72E5C;
+
+  /* Purple & Gold */
+  --purple-primary: #A855F7;
+  --purple-deep: #7C3AED;
+  --gold-primary: #E8C47A;
+  --gold-light: #F5D99A;
+
+  /* Typography Colors */
+  --text-primary: #FFFFFF;
+  --text-soft: #F4EFF8;
+  --text-secondary: #D6D0DE;
+  --text-muted: #A9A1B2;
+  --text-subtle: #938B9E;
+
+  /* Borders & Glass */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-pink: rgba(255, 79, 135, 0.35);
+  --border-gold: rgba(232, 196, 122, 0.35);
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-strong: rgba(23, 21, 34, 0.76);
+
+  /* Fonts */
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-accent: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+
+  /* Spacing & Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  /* Safe Areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --header-height: 68px;
+  --nav-height: 72px;
+
+  /* Shadows */
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --shadow-pink: 0 8px 28px rgba(255, 79, 135, 0.28);
+  --shadow-gold: 0 8px 24px rgba(232, 196, 122, 0.2);
+
+  /* Transitions */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="280" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1432"/>
+      <stop offset="100%" stop-color="#0D0B17"/>
+    </linearGradient>
+    <linearGradient id="spot" x1="140" y1="0" x2="140" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D99A" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="280" height="180" fill="url(#bg4)"/>
+  <polygon points="105,0 175,0 225,180 55,180" fill="url(#spot)"/>
+  <rect x="44" y="54" width="44" height="58" rx="4" fill="#171522" stroke="#E8C47A" stroke-opacity="0.55" stroke-width="1.2"/>
+  <rect x="108" y="40" width="64" height="76" rx="5" fill="#1D192A" stroke="#FF6B9D" stroke-opacity="0.65" stroke-width="1.4"/>
+  <rect x="192" y="54" width="44" height="58" rx="4" fill="#171522" stroke="#E8C47A" stroke-opacity="0.55" stroke-width="1.2"/>
+  <path d="M140 88C138.8 88 137.6 87.5 136.8 86.7C131.5 82 128 78.6 128 74C128 70.6 130.7 68 134 68C136.1 68 138 69 140 70.8C142 69 143.9 68 146 68C149.3 68 152 70.6 152 74C152 78.6 148.5 82 143.2 86.7C142.4 87.5 141.2 88 140 88Z" fill="#FF4F87"/>
+  <ellipse cx="140" cy="146" rx="88" ry="12" fill="rgba(168,85,247,0.18)"/>
+  <line x1="20" y1="146" x2="260" y2="146" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+</svg>

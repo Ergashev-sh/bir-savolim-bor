@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="280" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#211A14"/>
+      <stop offset="100%" stop-color="#12101D"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="115" y1="78" x2="165" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D99A"/>
+      <stop offset="100%" stop-color="#B88B3D"/>
+    </linearGradient>
+  </defs>
+  <rect width="280" height="180" fill="url(#bg3)"/>
+  <ellipse cx="140" cy="95" rx="90" ry="55" fill="#E8C47A" fill-opacity="0.12"/>
+  <rect x="64" y="50" width="152" height="92" rx="10" fill="#251F2D" stroke="#E8C47A" stroke-opacity="0.45" stroke-width="1.2"/>
+  <path d="M64 58L140 106L216 58" stroke="#E8C47A" stroke-opacity="0.55" stroke-width="1.2" fill="none"/>
+  <circle cx="140" cy="104" r="16" fill="url(#gold)"/>
+  <path d="M140 111.5C139.2 111.5 138.4 111.2 137.8 110.6C134.5 107.6 132 105.4 132 102.3C132 100 133.9 98.2 136.2 98.2C137.6 98.2 139 98.9 140 100C141 98.9 142.4 98.2 143.8 98.2C146.1 98.2 148 100 148 102.3C148 105.4 145.5 107.6 142.2 110.6C141.6 111.2 140.8 111.5 140 111.5Z" fill="#211A14"/>
+  <circle cx="52" cy="40" r="2" fill="#F5D99A"/>
+  <circle cx="228" cy="48" r="2.2" fill="#F5D99A"/>
+</svg>

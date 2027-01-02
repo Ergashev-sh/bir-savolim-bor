@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" fill="none">
+  <defs>
+    <radialGradient id="aura1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF4F87" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#A855F7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#080810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="h3d" x1="80" y1="60" x2="280" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8CB4"/>
+      <stop offset="35%" stop-color="#FF4F87"/>
+      <stop offset="72%" stop-color="#C72E5C"/>
+      <stop offset="100%" stop-color="#5B1B4A"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="120" y1="80" x2="240" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="40%" stop-color="#FF6B9D" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#E8C47A" stop-opacity="0.35"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <ellipse cx="180" cy="165" rx="145" ry="130" fill="url(#aura1)"/>
+  <ellipse cx="180" cy="168" rx="108" ry="108" stroke="rgba(255,107,157,0.16)" stroke-width="1" stroke-dasharray="4 8"/>
+  <ellipse cx="180" cy="168" rx="134" ry="134" stroke="rgba(168,85,247,0.12)" stroke-width="1"/>
+  <g filter="url(#softGlow)">
+    <path d="M180 264C175.5 264 171 262.3 167.4 259.1C114.6 211.7 78 178.4 78 128.5C78 93.4 105.8 66 139.8 66C159.4 66 173.4 75.5 180 86.2C186.6 75.5 200.6 66 220.2 66C254.2 66 282 93.4 282 128.5C282 178.4 245.4 211.7 192.6 259.1C189 262.3 184.5 264 180 264Z" fill="url(#h3d)"/>
+  </g>
+  <path d="M180 256C176.2 256 172.5 254.6 169.5 251.9C119.8 207.2 85.5 176.1 85.5 129.2C85.5 98.1 110.2 73.5 140.4 73.5C157.8 73.5 171.1 82.1 180 94.3C188.9 82.1 202.2 73.5 219.6 73.5C249.8 73.5 274.5 98.1 274.5 129.2C274.5 176.1 240.2 207.2 190.5 251.9C187.5 254.6 183.8 256 180 256Z" stroke="url(#rim)" stroke-width="1.8"/>
+  <path d="M138 92C116 92 101 108 101 128C101 135 103 141 106 147" stroke="rgba(255,255,255,0.5)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="96" cy="88" r="3.5" fill="#F5D99A"/>
+  <circle cx="268" cy="100" r="2.5" fill="#FF6B9D"/>
+  <circle cx="250" cy="236" r="4" fill="#A855F7"/>
+  <circle cx="112" cy="222" r="2.5" fill="#FFFFFF"/>
+  <circle cx="180" cy="40" r="2" fill="#E8C47A"/>
+</svg>

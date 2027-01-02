@@ -1,0 +1,103 @@
+/* Ambient Cinematic Background */
+#ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 0%, #170F29 0%, var(--bg-deep) 60%);
+  pointer-events: none;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.28;
+  will-change: transform;
+}
+
+.orb-1 {
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  right: -60px;
+  background: radial-gradient(circle, var(--pink-primary), transparent 70%);
+  animation: floatSlow 14s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 280px;
+  height: 280px;
+  bottom: 15%;
+  left: -90px;
+  background: radial-gradient(circle, var(--purple-deep), transparent 70%);
+  animation: floatSlow 18s ease-in-out infinite alternate-reverse;
+}
+
+.orb-3 {
+  width: 220px;
+  height: 220px;
+  top: 45%;
+  right: -70px;
+  background: radial-gradient(circle, var(--gold-primary), transparent 75%);
+  opacity: 0.14;
+  animation: floatSlow 16s ease-in-out infinite alternate;
+}
+
+#particles-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--pink-light);
+  opacity: 0;
+  animation: particleDrift var(--dur, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Typography Helpers */
+.display-font {
+  font-family: var(--font-display);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FF9BC0 50%, #FF4F87 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-text {
+  color: var(--gold-primary);
+}
+
+.section-header {
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.section-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Lucide icon alignment */
+.icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+  flex-shrink: 0;
+}
+.icon-sm { width: 15px; height: 15px; }
+.icon-lg { width: 22px; height: 22px; }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="280" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D1020"/>
+      <stop offset="100%" stop-color="#120B18"/>
+    </linearGradient>
+    <linearGradient id="tx2" x1="60" y1="60" x2="220" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#FF9BC0"/>
+      <stop offset="100%" stop-color="#E83E70"/>
+    </linearGradient>
+  </defs>
+  <rect width="280" height="180" fill="url(#bg2)"/>
+  <ellipse cx="140" cy="92" rx="95" ry="52" fill="#E83E70" fill-opacity="0.16"/>
+  <text x="140" y="96" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="38" fill="url(#tx2)">Love Me</text>
+  <text x="140" y="122" text-anchor="middle" font-family="sans-serif" font-size="9.5" letter-spacing="3.5" fill="rgba(244,239,248,0.65)">ISM ANIMATSIYASI</text>
+  <path d="M140 50C138.9 50 137.8 49.5 137.1 48.8C132.5 44.6 129 41.5 129 37.3C129 34.1 131.6 31.6 134.8 31.6C136.7 31.6 138.6 32.5 140 34C141.4 32.5 143.3 31.6 145.2 31.6C148.4 31.6 151 34.1 151 37.3C151 41.5 147.5 44.6 142.9 48.8C142.2 49.5 141.1 50 140 50Z" fill="#FF4F87"/>
+</svg>
