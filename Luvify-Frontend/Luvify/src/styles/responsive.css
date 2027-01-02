@@ -30,3 +30,212 @@
     font-size: 1.85rem;
   }
 }
+
+
+/* -------------------------------------------------------
+   Responsive polish: tablet, desktop and compact phones
+   ------------------------------------------------------- */
+
+/* Keep the Mini App comfortable on narrow phones. */
+@media (max-width: 380px) {
+  .app-header {
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .brand-logo-img {
+    height: 25px;
+  }
+
+  .brand-tagline {
+    font-size: 0.62rem;
+    padding-left: 33px;
+  }
+
+  .balance-value {
+    font-size: 0.72rem;
+  }
+
+  .main-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .catalog-grid {
+    gap: 9px;
+  }
+
+  .card-body {
+    padding: 10px;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+  }
+
+  .card-desc {
+    font-size: 0.7rem;
+  }
+
+  .hero-banner {
+    padding: 18px 14px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.25rem, 6vw, 1.5rem);
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Tablet: use the available canvas instead of a narrow phone shell. */
+@media (min-width: 768px) {
+  .app-shell {
+    width: min(100%, 960px);
+    max-width: 960px;
+    min-height: 100vh;
+    border-left: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+    background: rgba(8, 8, 16, 0.24);
+  }
+
+  .app-header {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .main-content {
+    padding: 24px 28px calc(var(--nav-height) + var(--safe-bottom) + 36px);
+  }
+
+  .bottom-nav-wrap {
+    max-width: 960px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .hero-banner {
+    padding: 34px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+    gap: 28px;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    max-width: 15ch;
+  }
+
+  .hero-desc {
+    max-width: 48ch;
+    font-size: 0.95rem;
+  }
+
+  .hero-art {
+    max-width: 250px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .card-preview {
+    aspect-ratio: 16 / 9;
+  }
+
+  .card-body {
+    padding: 16px;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 1.08rem;
+  }
+
+  .card-desc {
+    font-size: 0.84rem;
+  }
+}
+
+/* Wide desktop: create a balanced studio dashboard, not a stretched phone. */
+@media (min-width: 1100px) {
+  .app-shell {
+    width: min(100%, 1160px);
+    max-width: 1160px;
+  }
+
+  .app-header {
+    padding-left: 42px;
+    padding-right: 42px;
+  }
+
+  .main-content {
+    padding: 30px 42px calc(var(--nav-height) + var(--safe-bottom) + 42px);
+  }
+
+  .bottom-nav-wrap {
+    max-width: 1160px;
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .hero-banner {
+    margin-bottom: 32px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .hero-art {
+    max-width: 290px;
+  }
+
+  .section-title {
+    font-size: 1.7rem;
+  }
+
+  .pricing-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+  }
+}
+
+/* Avoid hover-only interactions on touch devices. */
+@media (hover: none) {
+  .template-card:hover {
+    transform: none;
+  }
+
+  .template-card:hover .card-preview img {
+    transform: none;
+  }
+}
+
+/* Respect user motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
