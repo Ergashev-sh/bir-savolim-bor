@@ -1,7 +1,7 @@
 export const SERVICES = [
   {
     id: 'studio-3d',
-    file: './studio.html',
+    file: './assets/ilova/studio.html',
     audioFile: './assets/audio/Musiqa.mp3',
     title: '3D Yurak Studiyasi',
     description: 'Ismlaringizdan sehrli 3D yurak va romantik Reels yarating.',
@@ -16,7 +16,7 @@ export const SERVICES = [
   },
   {
     id: 'love-me',
-    file: './loveme.html',
+    file: './assets/ilova/loveme.html',
     audioFile: './assets/audio/loveme.mp3',
     title: 'Love Me',
     description: 'Ismingizni nafis romantik animatsiyaga aylantiring.',
@@ -31,7 +31,7 @@ export const SERVICES = [
   },
   {
     id: 'birsavol',
-    file: './birsavol.html',
+    file: './assets/ilova/birsavol.html',
     title: 'Bir savol',
     description: 'Yaqin insoningizga kichik, esda qolarli savol yuboring.',
     priceLabel: 'Bepul',
