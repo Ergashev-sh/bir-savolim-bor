@@ -7,7 +7,7 @@ export function renderHeroBanner() {
             <i data-lucide="sparkles" class="icon icon-sm"></i>
             Premium 3D Studiya
           </span>
-          <h1 class="hero-title">Sevgingizni unutilmas hikoyaga aylantiring ❤️</h1>
+          <h1 class="hero-title">Sevgingizni unutilmas hikoyaga aylantiring <span class="hero-heart-inline">❤️</span></h1>
           <p class="hero-desc">
             Ismlar va suratlaringizdan sehrli 3D romantik videolar va raqamli xotiralar yarating.
           </p>

@@ -52,6 +52,7 @@ function updateOrderTab(tab) {
 function renderApp() {
   renderHeader({
     balance: state.balance,
+    activeRoute: state.route === 'pricing' ? 'profile' : state.route,
     onNavigate: navigate,
     onOpenTopUp: () => navigate('pricing')
   });
@@ -84,13 +85,11 @@ function renderApp() {
   createIcons({ icons });
 }
 
-// Sticky header scroll shrink
 window.addEventListener('scroll', () => {
   const header = document.getElementById('app-header');
   if (header) header.classList.toggle('scrolled', window.scrollY > 24);
 }, { passive: true });
 
-// Bootstrap
 initTelegram();
 initParticles();
 renderApp();

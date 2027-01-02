@@ -16,8 +16,8 @@ export function renderBottomNav({ activeRoute, onNavigate }) {
             data-route="${item.id}"
             aria-label="${item.label}"
             aria-current="${activeRoute === item.id ? 'page' : 'false'}"
-          >
-            <i data-lucide="${item.icon}" class="icon"></i>
+            type="button">
+            <i data-lucide="${item.icon}" class="icon" aria-hidden="true"></i>
             <span>${item.label}</span>
           </button>
         `).join('')}
@@ -25,7 +25,7 @@ export function renderBottomNav({ activeRoute, onNavigate }) {
     </div>
   `;
 
-  root.querySelectorAll('.nav-item').forEach((btn) => {
-    btn.onclick = () => onNavigate(btn.dataset.route);
+  root.querySelectorAll('.nav-item').forEach((button) => {
+    button.onclick = () => onNavigate(button.dataset.route);
   });
 }

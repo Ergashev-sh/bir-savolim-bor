@@ -1,7 +1,8 @@
 export const SERVICES = [
   {
     id: 'studio-3d',
-    file: 'studio.html',
+    file: './studio.html',
+    audioFile: './Musiqa.mp3',
     title: '3D Yurak Studiyasi',
     description: 'Ismlaringizdan sehrli 3D yurak va romantik Reels yarating.',
     priceLabel: 'Bepul sinov / 10 000 so‘m',
@@ -15,7 +16,8 @@ export const SERVICES = [
   },
   {
     id: 'love-me',
-    file: 'loveme.html',
+    file: './loveme.html',
+    audioFile: './loveme.mp3',
     title: 'Love Me',
     description: 'Ismingizni nafis romantik animatsiyaga aylantiring.',
     priceLabel: '10 000 so‘m',
@@ -28,17 +30,31 @@ export const SERVICES = [
     category: 'video'
   },
   {
+    id: 'birsavol',
+    file: './birsavol.html',
+    title: 'Bir savol',
+    description: 'Yaqin insoningizga kichik, esda qolarli savol yuboring.',
+    priceLabel: 'Bepul',
+    priceNumeric: 0,
+    status: 'Ommabop',
+    isVip: false,
+    available: true,
+    preview: './assets/illustrations/preview-loveme.svg',
+    cta: 'Boshlash',
+    category: 'interactive'
+  },
+  {
     id: 'maktub',
-    file: 'maktub.html',
+    file: null,
     title: 'Maxsus Maktub',
     description: 'Yurakdan chiqqan so‘zlarni unutilmas maktubga aylantiring.',
     priceLabel: '15 000 so‘m',
     priceNumeric: 15000,
-    status: 'Hit',
+    status: 'Tez kunda',
     isVip: false,
-    available: true,
+    available: false,
     preview: './assets/illustrations/preview-maktub.svg',
-    cta: 'Maktub yaratish',
+    cta: 'Tez kunda',
     category: 'maktub'
   },
   {
