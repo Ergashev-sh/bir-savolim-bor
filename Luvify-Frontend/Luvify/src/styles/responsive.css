@@ -45,16 +45,26 @@
   .pricing-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
 }
 @media (min-width: 1024px) {
-  .app-shell { width: min(100%,1200px); max-width: 1200px; }
-  .app-header { padding: 13px 32px; }
-  .main-content { padding: 22px 32px 48px; }
-  .catalog-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; }
-  .hero-banner { padding: 25px 32px; margin-bottom: 26px; }
-  .hero-grid { grid-template-columns: minmax(0,1fr) 280px; gap: 30px; }
-  .hero-title { max-width: 17ch; font-size: 2.6rem; }
-  .hero-desc { max-width: 55ch; font-size: .9rem; }
+  .app-shell { width: 100%; max-width: none; }
+  .app-header { width: 100%; padding: 14px clamp(24px,4vw,64px); }
+  .main-content {
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 22px clamp(24px,4vw,64px) 52px;
+  }
+  .catalog-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px; }
+  .hero-banner { width: 100%; padding: 28px clamp(28px,3vw,48px); margin-bottom: 26px; }
+  .hero-grid { grid-template-columns: minmax(0,1fr) 280px; gap: 36px; }
+  .hero-title {
+    max-width: none;
+    font-size: clamp(2rem,2.35vw,2.6rem);
+    letter-spacing: -.035em;
+  }
+  .hero-title .hero-heart-inline { white-space: nowrap; }
+  .hero-desc { max-width: 65ch; font-size: .92rem; }
   .hero-art { max-width: 280px; }
-  .pricing-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 18px; }
+  .pricing-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 20px; }
   .pricing-card { display: flex; flex-direction: column; }
   .pricing-card .btn { margin-top: auto; }
   .modal-backdrop { align-items: center; }
