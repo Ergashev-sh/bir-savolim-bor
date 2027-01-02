@@ -7,18 +7,14 @@ on:
       - fix/desktop-mobile-responsive
     paths:
       - "Luvify-Frontend/Luvify/**"
-      - "studio.html"
-      - "loveme.html"
-      - "birsavol.html"
+      - "Luvify-Frontend/Luvify/public/assets/ilova/**"
       - "Musiqa.mp3"
       - "loveme.mp3"
       - ".github/workflows/luvify-build.yml"
   pull_request:
     paths:
       - "Luvify-Frontend/Luvify/**"
-      - "studio.html"
-      - "loveme.html"
-      - "birsavol.html"
+      - "Luvify-Frontend/Luvify/public/assets/ilova/**"
       - "Musiqa.mp3"
       - "loveme.mp3"
 
@@ -44,9 +40,9 @@ jobs:
       - name: Verify standalone pages and audio
         run: |
           test -f dist/index.html
-          test -f dist/studio.html
-          test -f dist/loveme.html
-          test -f dist/birsavol.html
+          test -f dist/assets/ilova/studio.html
+          test -f dist/assets/ilova/loveme.html
+          test -f dist/assets/ilova/birsavol.html
           test -f dist/Musiqa.mp3
           test -f dist/loveme.mp3
           test -f dist/assets/audio/Musiqa.mp3
